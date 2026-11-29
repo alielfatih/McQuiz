@@ -626,6 +626,7 @@ function renderTree(){
    dt.className=d===0?"sec":"sub";dt.open=isOpen(key,d,f);
    sm.innerHTML=(d===0?'<i class="dot"></i>':'')+'<span class="gt"></span><span class="gn"></span><span class="gc">'+IC.chev+'</span>';
    sm.querySelector(".gt").textContent=k;
+   if(d===0)sm.querySelector(".dot").style.background="var(--"+srcClass({module:k})+"-fg)";
    const gn=sm.querySelector(".gn");
    if(d>0)gn.textContent=num(nsets(n.k[k]));else gn.remove();
    sm.onclick=()=>{OPENS[key]=!dt.open;LS.set("mcq_open",OPENS)};
