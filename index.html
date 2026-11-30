@@ -52,12 +52,12 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 .set{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:0;min-height:0;box-shadow:var(--sh)}
 .set small{color:var(--mu)}
 .set .st{flex:1;display:flex;flex-direction:column;min-width:0;text-align:start}
-.set .title-wrap{display:flex;align-items:center;gap:6px;font-size:.95rem;font-weight:650;overflow-wrap:anywhere;line-height:1.3}
-.set .title-wrap span:first-child{flex:1}
-.set .st small{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;font-size:.78rem;color:var(--mu);margin-top:4px;line-height:1.4}
+.set .title-wrap{display:flex;align-items:center;gap:6px;font-size:.95rem;font-weight:650;min-width:0;white-space:nowrap}
+.set .title-wrap span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.set .st small{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;font-size:.78rem;color:var(--mu);margin-top:4px;line-height:1.4;min-width:0}
+.set .st small .ct{margin-inline-start:auto;flex:none;font-size:.72rem;padding:2px 8px;background:var(--s2);color:var(--tx);border-radius:999px}
 .set .tag{font-size:.72rem;font-weight:600;padding:0 7px;border-radius:5px;background:var(--s2);color:var(--mu)}
-.set .bar{height:4px;border-radius:4px;background:var(--s2);width:54px;overflow:hidden;display:inline-block}
-.set .bar i{display:block;height:100%;background:var(--ac)}
+.set .bar{flex:none;height:4px;border-radius:4px;background:var(--s2);width:54px;overflow:hidden;display:inline-block}
 .set .bar i{display:block;height:100%;background:var(--ac)}
 .tile{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:.95rem;background:var(--s2);color:var(--mu)}
 .t-paper{background:var(--paper-bg);color:var(--paper-fg)}
@@ -356,7 +356,7 @@ const AR={
 "Instant feedback":"تصحيح فوري","Tap an answer to see it right away.":"المس إجابة لترى النتيجة فورًا.","Move on":"انتقل","Swipe or tap Next. Pause is at the top.":"اسحب أو المس «التالي». زر الإيقاف في الأعلى.",
 "Retry only the questions you missed.":"أعد الأسئلة التي أخطأت فيها فقط.","Exam mode, theme and more live here.":"وضع الامتحان والسمة وغيرها هنا.",
 /* === PATCH: new keys === */
-"Perfect score!":"نتيجة كاملة!","Great work!":"عمل رائع!","Keep going":"واصل","Review recommended":"يُنصح بالمراجعة","Score: {p}%":"النتيجة: {p}٪","Retry":"إعادة المحاولة","Could not load this set. The file may have moved.":"تعذّر تحميل هذه المجموعة. ربما نُقل الملف.","Malformed JSON on line {n}: {msg}":"JSON غير صالح في السطر {n}: {msg}","This set couldn't be loaded.":"تعذّر تحميل هذه المجموعة.","OK":"حسنًا","Cancel":"إلغاء","Time remaining: {s} seconds":"الوقت المتبقي: {s} ثانية", "No saved sets available offline.": "لا توجد مجموعات أسئلة محفوظة متاحة دون إنترنت.", "Offline": "بدون إنترنت","Autosave":"حفظ تلقائي","{a}/{b} done":"{a}/{b} مكتملة",};
+"Perfect score!":"نتيجة كاملة!","Great work!":"عمل رائع!","Keep going":"واصل","Review recommended":"يُنصح بالمراجعة","Score: {p}%":"النتيجة: {p}٪","Retry":"إعادة المحاولة","Could not load this set. The file may have moved.":"تعذّر تحميل هذه المجموعة. ربما نُقل الملف.","Malformed JSON on line {n}: {msg}":"JSON غير صالح في السطر {n}: {msg}","This set couldn't be loaded.":"تعذّر تحميل هذه المجموعة.","OK":"حسنًا","Cancel":"إلغاء","Time remaining: {s} seconds":"الوقت المتبقي: {s} ثانية", "No saved sets available offline.": "لا توجد مجموعات أسئلة محفوظة متاحة دون إنترنت.", "Offline": "بدون إنترنت","Autosave":"حفظ تلقائي",};
 const LANG=(S.lang==="ar"||(S.lang!=="en"&&/^ar/i.test(navigator.language||"")))?"ar":"en";
 const AD="٠١٢٣٤٥٦٧٨٩";
 const num=n=>(LANG==="ar"&&S.ad)?String(n).replace(/\d/g,d=>AD[d]):String(n);
@@ -610,13 +610,17 @@ function item(s){
  const tag=s.topic||"";
  const pr=setPct(s);
  const sb=sessBadge(s);
- const line=pr?tr("{a}/{b} done",{a:pr.done,b:pr.total}):(sb||tr("Not started"));
+ const line=pr?`${num(pr.done)}/${num(pr.total)}`:(sb||tr("Not started"));
  const bar=pr&&pr.best>0?`<span class="bar"><i style="width:${pr.best}%"></i></span>`:"";
- m.innerHTML=(tag?`<span class="tag">${tag}</span>`:"")+`<span>${line}</span>`+bar;
- t.append(a,m);
+ 
  const n=document.createElement("span");n.className="ct";n.dataset.i=s.id;n.textContent=cnt(s);
  if(s.err){n.classList.add("err");n.onclick=e=>{e.stopPropagation();retrySet(s)}}
- b.append(tl,t,n);
+ 
+ m.innerHTML=(tag?`<span class="tag">${tag}</span>`:"")+`<span>${line}</span>`+bar;
+ m.appendChild(n);
+ 
+ t.append(a,m);
+ b.append(tl,t);
  b.onclick=()=>{if(SM){const v=!SEL.has(s.id);v?SEL.add(s.id):SEL.delete(s.id);b.classList.toggle("sel",v);b.setAttribute("aria-pressed",String(v));ck.innerHTML=v?IC.ck:"";selbar()}else startSets([s])};
  return b}
 
