@@ -180,10 +180,14 @@ kbd{font:inherit;font-size:.8rem;border:1px solid var(--bd);border-bottom-width:
 .pbn .pt{flex:1;min-width:0}.pbn b,.pbn small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pbn small{color:var(--mu);font-size:.8rem}
 #pq>.n{min-height:44px;padding:0 16px;flex:none}
 #pqs .pt b{white-space:normal;overflow:visible}
-.orow{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--bd);min-height:56px;padding:8px 4px 8px 28px;color:var(--tx)}
-[dir=rtl] .orow{padding:8px 28px 8px 4px}
-.orow.mod{padding-inline:4px;background:var(--s2);border-radius:12px;border-bottom:0;margin-top:10px}
-.orow .st{flex:1;display:flex;flex-direction:column;min-width:0}.orow small{color:var(--mu)}
+.orow-mod{border-bottom:1px solid var(--bd);margin-bottom:4px}
+.orow-mod:last-child{border-bottom:0;margin-bottom:0}
+.orow{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:0;min-height:48px;padding:8px 4px;color:var(--tx)}
+[dir=rtl] .orow{padding:8px 4px}
+.orow.mod{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 4px;font-weight:700;font-size:1rem;cursor:pointer;list-style:none;margin-top:0;border-bottom:1px solid var(--bd);background:var(--bg)}
+.orow.mod::-webkit-details-marker{display:none}
+.orow .st{flex:1;display:flex;flex-direction:column;min-width:0}
+.orow small{color:var(--mu);font-size:.8rem;margin-top:2px} 
 .o .tx{padding-top:2px}.o i{margin-top:3px}
 .rl{flex:1 1 0;min-width:0}
 .row.stack{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px}
@@ -946,24 +950,53 @@ const $q=(s,r=document)=>r.querySelector(s);
 const DSETS=[{id:9001,title:"Full revision set",module:"Head & Neck",subject:"Anatomy",topic:"",count:100},{id:9002,title:"Skull and foramina",module:"Head & Neck",subject:"Anatomy",topic:"Skull",count:25},{id:9003,title:"Synapse basics",module:"CNS",subject:"Physiology",topic:"",count:30}];
 /*OFFUI-START*/
 const offSel=list=>{const m=OM(),n=list.filter(s=>m[s.url]).length;return n===0?0:n===list.length?2:1};
-function renderOff(){const L=$("offL");L.innerHTML="";
+function renderOff(){
+ const L=$("offL");L.innerHTML="";
  if(!offOK()){$("offN").textContent=tr("Offline saving needs a secure (HTTPS) address.");$("offU").disabled=true;$("offR").disabled=true;$("offS").textContent="";return}
  $("offN").textContent=tr("Save sets on this device to use them without internet.");
- {const r=document.createElement("div");r.className="row";const lb=document.createElement("span");lb.className="rl";lb.textContent=tr("Autosave");const sw=document.createElement("button");sw.className="sw";sw.setAttribute("role","switch");sw.setAttribute("aria-checked",String(!!S.autoSave));sw.innerHTML="<i></i>";sw.onclick=()=>{S.autoSave=!S.autoSave;saveS();renderOff()};r.append(lb,sw);L.appendChild(r)}
+ 
+ // Autosave OUTSIDE the scroll container
+ const topRow=document.createElement("div");topRow.className="row";topRow.style.marginBottom="10px";topRow.style.borderBottom="0";
+ const lb=document.createElement("span");lb.className="rl";lb.textContent=tr("Autosave");
+ const sw=document.createElement("button");sw.className="sw";sw.setAttribute("role","switch");sw.setAttribute("aria-checked",String(!!S.autoSave));sw.innerHTML="<i></i>";sw.onclick=()=>{S.autoSave=!S.autoSave;saveS();renderOff()};
+ topRow.append(lb,sw);
+ L.appendChild(topRow);
+ 
+ const scrollBox=document.createElement("div");scrollBox.id="offL-scroll";
+ scrollBox.style.maxHeight="40vh";scrollBox.style.overflowY="auto";scrollBox.style.border="1px solid var(--bd)";scrollBox.style.borderRadius="14px";scrollBox.style.padding="0 10px";scrollBox.style.background="var(--card)";scrollBox.style.overscrollBehavior="contain";
+ 
  const m=OM(),mods={};SETS.forEach(s=>{(mods[s.module]=mods[s.module]||[]).push(s)});
- Object.keys(mods).forEach(k=>{const arr=mods[k],st=offSel(arr),hd=document.createElement("button");
-  hd.className="orow mod";hd.setAttribute("role","checkbox");hd.setAttribute("aria-checked",st===2?"true":st===1?"mixed":"false");
+ 
+ Object.keys(mods).forEach(k=>{
+  const arr=mods[k],st=offSel(arr);
+  const dt=document.createElement("details");dt.className="orow-mod";
+  
+  const sm=document.createElement("summary");sm.className="orow mod";
   const ck=document.createElement("span");ck.className="ck";ck.innerHTML=st===2?IC.ck:st===1?"–":"";
-  const t=document.createElement("span"),b=document.createElement("b"),sm=document.createElement("small");t.className="st";b.dir="auto";b.textContent=k;sm.textContent=sn(arr.length);t.append(b,sm);hd.append(ck,t);
-  hd.onclick=()=>offToggle(arr,st!==2);L.appendChild(hd);
-  arr.forEach(s=>{const on=!!m[s.url],r=document.createElement("button"),c2=document.createElement("span"),t2=document.createElement("span"),b2=document.createElement("b"),s2=document.createElement("small");
-   r.className="orow";r.setAttribute("role","checkbox");r.setAttribute("aria-checked",String(on));c2.className="ck";c2.innerHTML=on?IC.ck:"";
-   t2.className="st";b2.dir="auto";b2.textContent=s.title;s2.id="off-"+s.id;
-   s2.textContent=on?tr("Saved · {w}",{w:ago(m[s.url].t)})+" · "+num(m[s.url].kb)+" KB":tr("Not saved");t2.append(b2,s2);r.append(c2,t2);
-   r.onclick=()=>offToggle([s],!on);L.appendChild(r)})});
+  const t=document.createElement("span"),b=document.createElement("b"),smp=document.createElement("small");t.className="st";b.dir="auto";b.textContent=k;smp.textContent=sn(arr.length);t.append(b,smp);
+  const chv=document.createElement("span");chv.className="gc";chv.innerHTML=IC.chev;
+  sm.append(chv,t,ck);
+  
+  // Attach click only to the checkbox to toggle selection, let the summary handle expand/collapse natively
+  ck.onclick=(e)=>{e.preventDefault();e.stopPropagation();offToggle(arr,st!==2)};
+  dt.appendChild(sm);
+  
+  arr.forEach(s=>{
+    const on=!!m[s.url],r=document.createElement("button"),c2=document.createElement("span"),t2=document.createElement("span"),b2=document.createElement("b"),s2=document.createElement("small");
+    r.className="orow";r.setAttribute("role","checkbox");r.setAttribute("aria-checked",String(on));c2.className="ck";c2.innerHTML=on?IC.ck:"";
+    t2.className="st";b2.dir="auto";b2.textContent=s.title;s2.id="off-"+s.id;
+    s2.textContent=on?tr("Saved · {w}",{w:ago(m[s.url].t)})+" · "+num(m[s.url].kb)+" KB":tr("Not saved");t2.append(b2,s2);r.append(c2,t2);
+    r.onclick=()=>offToggle([s],!on);
+    dt.appendChild(r);
+  });
+  scrollBox.appendChild(dt);
+ });
+ L.appendChild(scrollBox);
+ 
  const ks=Object.keys(m).length;
  $("offS").textContent=ks?tr("Saved: {a} · {b} KB",{a:ks,b:Object.values(m).reduce((a,x)=>a+(x.kb||0),0)}):"";
- $("offU").disabled=!ks;$("offR").disabled=!ks}
+ $("offU").disabled=!ks;$("offR").disabled=!ks
+}
 async function offSave(s){const r=await fetch(s.url,{cache:"no-cache"});if(!r.ok)throw new Error("HTTP "+r.status);
  const t=await r.text(),p=parse(t);if(!p.qs.length)throw new Error("empty set");
  if(!await offPut(s.url,t))throw new Error("storage");
