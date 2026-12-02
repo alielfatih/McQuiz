@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f9" id="theme-color">
+<title>McQuiz — Modern MCQ Practice</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%234f46e5'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href='data:application/manifest+json,%7B%22name%22:%22McQuiz%22,%22short_name%22:%22McQuiz%22,%22display%22:%22standalone%22,%22start_url%22:%22.%22,%22background_color%22:%22%23f4f5f9%22,%22theme_color%22:%22%234f46e5%22%7D'>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f4f5f9; --card:#ffffff; --card2:#f8f9fc; --tx:#191d29; --mu:#68708a; --bd:#e4e7f0; --bd2:#d4d9e8;
+  --ac:#4f46e5; --ac-h:#4338ca; --ac-soft:#eef0fe; --ac-fg:#ffffff;
+  --ok:#0a9c66; --ok-soft:#e4f6ee; --no:#dc3d43; --no-soft:#fdeaea; --warn:#c77c11; --warn-soft:#fcf1dd;
+  --gold:#b8860b;
+  --sh:0 1px 2px rgba(18,24,45,.05), 0 8px 24px -10px rgba(18,24,45,.12);
+  --sh-lg:0 12px 40px -12px rgba(18,24,45,.22);
+  --dim:rgba(15,18,32,.5);
+  --r:16px;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1119; --card:#181b27; --card2:#1f2331; --tx:#e9ebf5; --mu:#8e95ad; --bd:#2a2f42; --bd2:#3a405a;
+  --ac:#818cf8; --ac-h:#a5b4fc; --ac-soft:#262b4a; --ac-fg:#0f1119;
+  --ok:#3ecf8e; --ok-soft:#12301f; --no:#f4797e; --no-soft:#3c1b1f; --warn:#e9b25c; --warn-soft:#38290f;
+  --gold:#e0bb62;
+  --sh:none; --sh-lg:0 12px 40px -12px rgba(0,0,0,.6);
+  --dim:rgba(0,0,0,.65);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;padding-top:env(safe-area-inset-top,0px)}
+main{max-width:680px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3{margin:0}
+.hide{display:none!important}
+.mu{color:var(--mu)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px;border-radius:8px}
+::placeholder{color:var(--mu);opacity:.8}
+.appbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 0 8px;margin:0 -16px;padding-inline:16px;border-bottom:1px solid transparent;transition:border-color .2s}
+.appbar.scrolled{border-color:var(--bd)}
+.appbar .inner{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.25rem;letter-spacing:-.02em}
+.brand .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--ac),#7c3aed);color:#fff;display:grid;place-items:center;font-size:1.05rem;box-shadow:0 4px 12px -3px color-mix(in srgb,var(--ac) 55%,transparent)}
+.appbar .acts{display:flex;gap:6px}
+.iconbtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--mu);transition:background .15s,color .15s}
+.iconbtn:hover{background:var(--card);color:var(--tx);box-shadow:var(--sh)}
+.iconbtn svg{width:21px;height:21px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:13px;font-weight:650;transition:transform .08s ease,background .15s,box-shadow .15s;white-space:nowrap}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--ac);color:var(--ac-fg);box-shadow:0 4px 14px -4px color-mix(in srgb,var(--ac) 60%,transparent)}
+.btn.primary:hover:not(:disabled){background:var(--ac-h)}
+.btn.ghost{background:var(--card);border:1px solid var(--bd2);color:var(--tx)}
+.btn.ghost:hover:not(:disabled){background:var(--card2)}
+.btn.danger{background:var(--no-soft);color:var(--no)}
+.btn.sm{min-height:38px;padding:0 14px;border-radius:11px;font-size:.9rem}
+.btn.block{width:100%}
+.btn svg{width:18px;height:18px}
+input[type=text],textarea{background:var(--card);border:1.5px solid var(--bd2);border-radius:13px;padding:11px 14px;transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;box-shadow:var(--sh)}
+.stat b{display:block;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.stat span{font-size:.75rem;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.tabs{display:flex;gap:4px;background:var(--card2);border:1px solid var(--bd);border-radius:14px;padding:4px;margin:4px 0 16px}
+.tabs button{flex:1;min-height:42px;border-radius:11px;font-weight:650;color:var(--mu);transition:background .15s,color .15s}
+.tabs button.on{background:var(--card);color:var(--tx);box-shadow:var(--sh)}
+.search{position:relative;flex:1;min-width:0}
+.search input{width:100%;padding-inline:42px 40px}
+.search .sic{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);color:var(--mu);display:grid;pointer-events:none}
+.search .sic svg{width:17px;height:17px}
+.search .clr{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:var(--card2);color:var(--mu);display:none;place-items:center}
+.search.has .clr{display:grid}
+.search .clr svg{width:13px;height:13px}
+.toolrow{display:flex;gap:8px;margin-bottom:14px}
+.grp{margin:18px 0 8px;display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.07em}
+.set{display:flex;align-items:center;gap:0;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:9px;box-shadow:var(--sh);transition:border-color .15s,transform .1s;overflow:hidden}
+.set:hover{border-color:var(--bd2)}
+.set.opening{transform:scale(.985)}
+.set .main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:start;padding:13px 14px}
+.tile{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1rem}
+.tile.t-custom{background:var(--ok-soft);color:var(--ok)}
+.tile.t-catalog{background:var(--ac-soft);color:var(--ac)}
+.st{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.st b{font-weight:650;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st .meta{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--mu);flex-wrap:nowrap;overflow:hidden}
+.pbar{flex:none;height:4px;border-radius:4px;background:var(--card2);width:52px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:4px;background:var(--ac)}
+.pill{flex:none;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--card2);color:var(--mu)}
+.pill.best{background:var(--ok-soft);color:var(--ok)}
+.pill.mid{background:var(--warn-soft);color:var(--warn)}
+.ck{flex:none;width:26px;height:26px;margin-inline-start:14px;border:2px solid var(--bd2);border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--card);transition:background .12s,border-color .12s}
+.ck.on{background:var(--ac);border-color:var(--ac)}
+.ck svg{width:14px;height:14px}
+.selbar{position:fixed;inset-inline:0;bottom:0;z-index:30;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--bd);display:flex;gap:10px;justify-content:center;align-items:center;animation:slideup .2s ease-out}
+.selbar .btn{flex:1;max-width:280px}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:none}}
+.cont{border:1.5px solid var(--ac);background:var(--ac-soft);border-radius:var(--r);padding:14px 16px;margin:14px 0;display:flex;align-items:center;gap:12px}
+.cont .ct2{flex:1;min-width:0}
+.cont .ct2 b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cont .ct2 small{color:var(--mu)}
+.hint{border-style:dashed;text-align:center;padding:28px 16px;background:transparent;box-shadow:none}
+textarea#ta{width:100%;min-height:190px;resize:vertical;font:.82rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.create h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin:0 0 8px}
+.create .card{margin-bottom:14px}
+.namein{display:flex;gap:8px;margin-bottom:10px}
+.namein input{flex:1;min-width:0}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rowbtns .btn{flex:1;min-width:120px}
+details.guide{border:1px solid var(--bd);border-radius:13px;background:var(--card2);margin-top:12px}
+details.guide summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 14px;font-weight:650;cursor:pointer;list-style:none}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide pre{margin:0;padding:0 14px 14px;white-space:pre-wrap;font:.78rem/1.55 ui-monospace,Menlo,monospace;background:transparent;border:0;color:var(--mu)}
+.parsetag{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:650;color:var(--ok);min-height:24px}
+.qtop{display:flex;align-items:center;gap:8px}
+.qtitle{flex:1;min-width:0;text-align:center;font-weight:650;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--card);border:1px solid var(--bd);font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums;box-shadow:var(--sh)}
+.chip.warn{background:var(--warn-soft);border-color:transparent;color:var(--warn);animation:pulse 1s ease-in-out infinite}
+.chip.crit{background:var(--no-soft);border-color:transparent;color:var(--no);animation:pulse .6s ease-in-out infinite}
+.chip svg{width:15px;height:15px}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.track{height:6px;border-radius:999px;background:var(--card2);overflow:hidden;margin:10px 0 18px}
+.track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ac),#7c3aed);width:0;transition:width .3s ease}
+.qcard{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:var(--sh);animation:qin .25s ease-out}
+@keyframes qin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+.qtag{font-size:.75rem;font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.06em}
+.flag{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--mu);transition:color .15s,background .15s}
+.flag:hover{background:var(--card2)}
+.flag.on{color:var(--gold)}
+.flag svg{width:18px;height:18px}
+.flag.on svg{fill:currentColor}
+.qtext{font-size:1.12rem;font-weight:650;line-height:1.45;margin:2px 0 14px}
+.opt{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:56px;text-align:start;background:var(--card);border:1.5px solid var(--bd);border-radius:14px;padding:12px 14px;margin:9px 0;color:var(--tx);transition:border-color .15s,background .15s,transform .08s}
+.opt:active:not(:disabled){transform:scale(.985)}
+.opt:hover:not(:disabled):not(.locked){border-color:var(--ac)}
+.opt .lt{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:.83rem;font-weight:750;color:var(--mu);transition:background .15s,color .15s;margin-top:1px}
+.opt .tx{flex:1;padding-top:3px}
+.opt.sel{border-color:var(--ac);background:var(--ac-soft)}
+.opt.sel .lt{background:var(--ac);color:var(--ac-fg)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .lt{background:var(--ok);color:#fff}
+.opt.no{border-color:var(--no);background:var(--no-soft)}
+.opt.no .lt{background:var(--no);color:#fff}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default;color:var(--tx)}
+@keyframes pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
+.opt.ok .lt,.opt.no .lt{animation:pop .3s cubic-bezier(.2,.8,.3,1.2)}
+.feedback{display:flex;flex-direction:column;gap:2px;margin-top:12px;padding:13px 15px;border-radius:13px;font-size:.92rem;animation:qin .22s ease-out}
+.feedback.good{background:var(--ok-soft);color:var(--ok)}
+.feedback.badf{background:var(--no-soft);color:var(--no)}
+.feedback b{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}
+.feedback .fbline{color:var(--tx);font-weight:500}
+.expl{margin-top:10px;padding:12px 14px;border-radius:13px;background:var(--ac-soft);font-size:.9rem;line-height:1.5}
+.expl b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ac);margin-bottom:4px}
+.qnav{position:fixed;inset-inline:0;bottom:0;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px max(16px,calc((100% - 680px)/2 + 16px)) calc(11px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--bd)}
+.qnav .cnt{font-size:.85rem;color:var(--mu);font-weight:600;font-variant-numeric:tabular-nums}
+.qnav .btn{min-width:110px}
+#quiz main{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+.dots{display:flex;justify-content:center;gap:5px;margin:0 0 12px;flex-wrap:wrap}
+.dots span{width:8px;height:8px;border-radius:50%;background:var(--bd2);transition:background .2s,transform .2s}
+.dots span.cur{background:var(--ac);transform:scale(1.25)}
+.dots span.right{background:var(--ok)}
+.dots span.wrong{background:var(--no)}
+.ringwrap{text-align:center;padding:10px 0 4px}
+.ring{width:150px;height:150px;display:block;margin:0 auto}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.ring .bg{stroke:var(--card2)}
+.ring .fg{stroke:var(--ok);transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.3,1)}
+.ring.mid .fg{stroke:var(--warn)}
+.ring.low .fg{stroke:var(--no)}
+.ringtext{font-weight:800;font-size:1.5rem;fill:var(--tx)}
+.tier{font-size:1.15rem;font-weight:750;margin:6px 0 2px}
+.tier.good{color:var(--ok)}.tier.mid{color:var(--warn)}.tier.low{color:var(--no)}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.bset{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd);font-size:.92rem}
+.bset:first-of-type{border-top:0}
+.bset b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.col{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+dialog{border:0;padding:0;background:var(--card);color:var(--tx);width:100%;max-width:540px;max-height:92vh;margin:auto;border-radius:22px;box-shadow:var(--sh-lg)}
+dialog::backdrop{background:var(--dim)}
+@media(max-width:560px){dialog{margin:auto auto 0;border-radius:22px 22px 0 0;max-width:none}}
+.sheet{padding:20px 22px calc(26px + env(safe-area-inset-bottom,0px))}
+.sheet h2{font-size:1.25rem;font-weight:750;letter-spacing:-.01em}
+.sheet .dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sheet h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin:22px 0 4px}
+.drow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.drow:last-of-type{border-bottom:0}
+.drow .lbl{flex:1 1 160px;min-width:0;font-weight:550}
+.seg{display:flex;gap:2px;background:var(--card2);border:1px solid var(--bd);border-radius:11px;padding:3px;flex:none}
+.seg button{min-height:36px;min-width:42px;padding:0 13px;border-radius:9px;font-size:.88rem;font-weight:600;color:var(--mu)}
+.seg button.on{background:var(--ac);color:var(--ac-fg)}
+.sw{position:relative;width:50px;height:29px;border-radius:15px;background:var(--bd2);flex:none;transition:background .15s}
+.sw::before{content:"";position:absolute;inset:-8px}
+.sw i{position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw[aria-checked=true]{background:var(--ac)}
+.sw[aria-checked=true] i{left:24px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:36px;height:36px;border-radius:10px;background:var(--card2);border:1px solid var(--bd);font-size:1.15rem;font-weight:700;display:grid;place-items:center}
+.step .val{min-width:44px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.catrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:.9rem}
+.catrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:start}
+.catrow .iconbtn{width:36px;height:36px}
+.hist{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd)}
+.hist:last-of-type{border-bottom:0}
+.hist .hi{flex:1;min-width:0}
+.hist b{display:block;font-size:.93rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist small{color:var(--mu);font-size:.78rem}
+.hsc{font-weight:800;font-size:1rem;font-variant-numeric:tabular-nums}
+.hsc.good{color:var(--ok)}.hsc.mid{color:var(--warn)}.hsc.low{color:var(--no)}
+.navgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-top:10px}
+.navgrid button{min-height:44px;border-radius:11px;border:1.5px solid var(--bd);background:var(--card);font-weight:700;font-variant-numeric:tabular-nums;position:relative}
+.navgrid button.ans{background:var(--ac-soft);border-color:var(--ac);color:var(--ac)}
+.navgrid button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.navgrid button.wrong{background:var(--no-soft);border-color:var(--no);color:var(--no)}
+.navgrid button.cur{box-shadow:0 0 0 2.5px var(--ac)}
+.navgrid button .fl{position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+kbd{font-size:.8rem;border:1px solid var(--bd2);border-bottom-width:2.5px;border-radius:7px;padding:2px 8px;background:var(--card2)}
+.prow2{display:flex;gap:10px;margin-top:18px}
+.prow2 .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99;max-width:88vw;text-align:center;box-shadow:var(--sh-lg)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:420px){.rgrid{gap:8px}.stat b{font-size:1.15rem}.qnav .btn{min-width:92px;padding:0 14px}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ============ HOME ============ -->
+<section id="home">
+  <div class="appbar" id="homeBar"><div class="inner">
+    <div class="brand"><span class="logo">Q</span>McQuiz</div>
+    <div class="acts">
+      <button class="iconbtn" id="histBtn" aria-label="History"></button>
+      <button class="iconbtn" id="setBtn" aria-label="Settings"></button>
+    </div>
+  </div></div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs" role="tablist">
+    <button id="tabLib" class="on" role="tab">Library</button>
+    <button id="tabNew" role="tab">Create</button>
+  </div>
+
+  <!-- Library tab -->
+  <div id="paneLib">
+    <div id="contWrap"></div>
+    <div class="toolrow">
+      <div class="search" id="searchWrap">
+        <span class="sic" aria-hidden="true"></span>
+        <input type="text" id="flt" placeholder="Search sets…" aria-label="Search sets">
+        <button class="clr" id="clrFlt" aria-label="Clear search"></button>
+      </div>
+      <button class="btn ghost sm" id="selBtn" style="min-height:46px">Select</button>
+      <button class="btn ghost sm" id="layoutBtn" style="min-height:46px;width:46px;padding:0" aria-label="Toggle layout"></button>
+    </div>
+    <div id="setList" aria-live="polite"></div>
+    <div class="card hint hide" id="libHint">
+      <b>No question sets yet</b>
+      <div class="mu" style="margin:4px 0 12px">Load the built-in catalog or create your own questions.</div>
+      <button class="btn primary" id="hintCreate">Create questions</button>
+    </div>
+  </div>
+
+  <!-- Create tab -->
+  <div id="paneNew" class="create hide">
+    <div class="card">
+      <h3>Your questions</h3>
+      <div class="namein"><input type="text" id="setName" placeholder="Set name (optional)" aria-label="Set name"></div>
+      <textarea id="ta" dir="ltr" spellcheck="false" aria-label="Questions" placeholder="Q: What does CSS stand for?&#10;A) Computer Style Sheets&#10;B) Cascading Style Sheets&#10;C) Creative Style System&#10;D) Coded Style Syntax&#10;Answer: B&#10;Explanation: CSS describes how HTML elements are displayed."></textarea>
+      <div class="rowbtns">
+        <button class="btn ghost" id="fileBtn">Load file</button>
+        <input type="file" id="fileIn" accept=".txt,.md,.json,.csv" class="hide">
+        <button class="btn ghost" id="sampleBtn">Sample</button>
+        <button class="btn ghost" id="clearBtn">Clear</button>
+      </div>
+      <div class="rowbtns">
+        <button class="btn primary" id="startBtn" disabled>Start quiz</button>
+        <button class="btn ghost" id="saveBtn" disabled>Save to library</button>
+      </div>
+      <div style="margin-top:10px;min-height:24px"><span class="parsetag hide" id="parseTag"></span><span class="mu hide" id="parseErr"></span></div>
+      <details class="guide">
+        <summary>Format guide <span class="mu">▾</span></summary>
+        <pre id="guidePre"></pre>
+        <div class="rowbtns"><button class="btn ghost sm" id="copyGuideBtn">Copy guide</button><button class="btn ghost sm" id="copyPromptBtn">Copy AI prompt</button></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="selbar hide" id="selbar">
+    <button class="btn ghost" id="selCancel">Cancel</button>
+    <button class="btn primary" id="selStart">Start</button>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" class="hide">
+  <div class="appbar"><div class="inner qtop">
+    <button class="iconbtn" id="pauseBtn" aria-label="Pause and exit"></button>
+    <span class="qtitle" id="qTitle"></span>
+    <button class="chip" id="navBtn" aria-label="Question navigator"><span id="navChipTxt"></span></button>
+    <span class="chip hide" id="timerChip"></span>
+  </div></div>
+  <div class="track"><i id="trackFill"></i></div>
+  <div id="qArea"></div>
+  <div class="dots hide" id="dots"></div>
+  <nav class="qnav">
+    <button class="btn ghost" id="prevBtn">‹ Prev</button>
+    <span class="cnt" id="posLbl" role="status" aria-live="polite"></span>
+    <button class="btn primary" id="nextBtn">Next</button>
+  </nav>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="results" class="hide">
+  <div class="appbar"><div class="inner">
+    <div class="brand" style="font-size:1.1rem"><span class="logo" style="width:32px;height:32px;border-radius:10px;font-size:.9rem">Q</span><span id="rTitle">Results</span></div>
+  </div></div>
+  <div class="card ringwrap">
+    <svg class="ring" id="ring" viewBox="0 0 150 150" aria-hidden="true">
+      <circle class="bg" cx="75" cy="75" r="62"/>
+      <circle class="fg" id="ringFg" cx="75" cy="75" r="62" stroke-dasharray="389.6" stroke-dashoffset="389.6" transform="rotate(-90 75 75)"/>
+      <text class="ringtext" id="ringTxt" x="75" y="84" text-anchor="middle"></text>
+    </svg>
+    <div class="tier" id="tier"></div>
+    <div class="mu" id="rSub"></div>
+  </div>
+  <div class="rgrid">
+    <div class="stat"><b id="rRight">0</b><span>Correct</span></div>
+    <div class="stat"><b id="rWrong">0</b><span>Wrong</span></div>
+    <div class="stat"><b id="rTime">–</b><span>Time</span></div>
+  </div>
+  <div class="card hide" id="bySetCard"><b style="display:block;margin-bottom:4px">By set</b><div id="bySet"></div></div>
+  <div class="col">
+    <button class="btn primary hide" id="nextSessBtn">Next session</button>
+    <button class="btn primary hide" id="retryMissedBtn">Retry missed</button>
+    <button class="btn ghost" id="reviewBtn">Review answers</button>
+    <button class="btn ghost hide" id="practiceFlaggedBtn">Practice flagged</button>
+    <button class="btn ghost" id="retakeBtn">Retake quiz</button>
+    <button class="btn ghost" id="homeBtn">Back to library</button>
+  </div>
+</section>
+</main>
+
+<!-- ============ Dialogs ============ -->
+<dialog id="settingsDlg" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="dhead"><h2 id="setTitle">Settings</h2><span class="mu" id="visitCount" style="font-size:.75rem"></span><button class="iconbtn dlgClose" aria-label="Close"></button></div>
+    <h3>Appearance</h3>
+    <div class="drow"><span class="lbl">Theme</span><div class="seg" id="segTheme"></div></div>
+    <div class="drow"><span class="lbl">Text size</span><div class="seg" id="segSize"></div></div>
+    <div class="drow"><span class="lbl">Language</span><div class="seg" id="segLang"></div></div>
+    <div class="drow"><span class="lbl">Direction</span><div class="seg" id="segDir"></div></div>
+    <div class="drow hide" id="rowAd"><span class="lbl">Arabic digits</span><button class="sw" id="swAd" role="switch" aria-label="Arabic digits"><i></i></button></div>
+    <h3>Quiz behavior</h3>
+    <div class="drow"><span class="lbl">Shuffle questions</span><button class="sw" id="swShufQ" role="switch" aria-label="Shuffle questions"><i></i></button></div>
+    <div class="drow"><span class="lbl">Shuffle options</span><button class="sw" id="swShufO" role="switch" aria-label="Shuffle options"><i></i></button></div>
+    <div class="drow"><span class="lbl">Instant feedback</span><button class="sw" id="swFb" role="switch" aria-label="Instant feedback"><i></i></button></div>
+    <div class="drow"><span class="lbl">Show explanations</span><button class="sw" id="swExpl" role="switch" aria-label="Show explanations"><i></i></button></div>
+    <div class="drow"><span class="lbl">Exam mode (results at the end)</span><button class="sw" id="swExam" role="switch" aria-label="Exam mode"><i></i></button></div>
+    <div class="drow"><span class="lbl">Questions per page</span><div class="seg" id="segPer"></div></div>
+    <div class="drow"><span class="lbl">Set layout</span><div class="seg" id="segLayout"></div></div>
+    <div class="drow"><span class="lbl">Paused quizzes to keep</span><div class="step"><button data-d="-1" data-k="maxP" aria-label="Decrease">−</button><span class="val" id="valMaxP"></span><button data-d="1" data-k="maxP" aria-label="Increase">+</button></div></div>
+    <div class="drow"><span class="lbl">Split sets into sessions</span><div class="seg" id="segSplit"></div></div>
+    <div class="drow hide" id="rowSplitN"><span class="lbl" id="splitLbl">Questions per session</span><div class="step"><button data-d="-5" data-k="splitN" aria-label="Decrease">−</button><span class="val" id="valSplitN"></span><button data-d="5" data-k="splitN" aria-label="Increase">+</button></div></div>
+    <div class="drow"><span class="lbl">Ask to show results when finished</span><button class="sw" id="swAsk" role="switch" aria-label="Ask to show results"><i></i></button></div>
+    <div class="drow"><span class="lbl">Swipe to change question</span><button class="sw" id="swSwipe" role="switch" aria-label="Swipe to change question"><i></i></button></div>
+    <h3>Timer</h3>
+    <div class="drow"><span class="lbl">Timer</span><div class="seg" id="segTimer"></div></div>
+    <div class="drow hide" id="rowTq"><span class="lbl">Seconds per question</span><div class="step"><button data-d="-5" data-k="tq" aria-label="Decrease">−</button><span class="val" id="valTq"></span><button data-d="5" data-k="tq" aria-label="Increase">+</button></div><div class="mu wl">Shows one question at a time and moves forward only.</div></div>
+    <div class="drow hide" id="rowTa"><span class="lbl">Minutes for whole quiz</span><div class="step"><button data-d="-1" data-k="ta" aria-label="Decrease">−</button><span class="val" id="valTa"></span><button data-d="1" data-k="ta" aria-label="Increase">+</button></div></div>
+    <div class="drow hide" id="rowToa"><span class="lbl">After time runs out</span><div class="seg" id="segToa"></div></div>
+    <h3>Question catalogs</h3>
+    <div class="mu" style="font-size:.85rem">Add a catalog URL (a JSON index of question sets). Sets are saved in this browser for offline use.</div>
+    <div id="catList" style="margin-top:8px"></div>
+    <div class="toolrow" style="margin-top:10px;margin-bottom:0">
+      <input type="text" id="catUrl" placeholder="https://…/index.json" style="flex:1;min-width:0" aria-label="Catalog URL">
+      <button class="btn ghost sm" id="catAdd" style="min-height:46px">Add</button>
+    </div>
+    <div class="rowbtns"><button class="btn ghost sm" id="catRefresh">Refresh catalogs</button></div>
+    <div class="mu" id="catMsg" style="font-size:.85rem;margin-top:6px" role="status"></div>
+    <h3>Offline</h3>
+    <div class="mu" style="font-size:.85rem">Question sets are always saved on this device. Catalogs can also be cached so you can add sets without internet.</div>
+    <div class="rowbtns"><button class="btn ghost sm" id="offCache">Cache catalogs for offline</button><button class="btn danger sm" id="offClear">Clear offline cache</button></div>
+    <div class="mu" id="offStat" style="font-size:.85rem;margin-top:6px" role="status"></div>
+    <h3>Data</h3>
+    <div class="drow"><span class="lbl">Export data (sets &amp; progress)</span><button class="btn ghost sm" id="expBtn">Export</button></div>
+    <div class="drow"><span class="lbl">Import data</span><button class="btn ghost sm" id="impBtn">Import</button><input type="file" id="impIn" accept=".json" class="hide"></div>
+    <div class="drow"><span class="lbl">Clear quiz history</span><button class="btn ghost sm" id="clrHistBtn">Clear</button></div>
+    <div class="drow"><span class="lbl">Reset everything</span><button class="btn danger sm" id="resetBtn">Reset</button></div>
+    <div class="drow"><span class="lbl">Quick tutorial</span><button class="btn ghost sm" id="tourBtn">Replay</button></div>
+    <div class="drow"><span class="lbl">Keyboard shortcuts</span><button class="btn ghost sm" id="kbdBtn">Show</button></div>
+  </div>
+</dialog>
+
+<dialog id="confirmDlg" aria-labelledby="cfTitle">
+  <div class="sheet">
+    <h2 id="cfTitle" class="hide"></h2>
+    <p id="cfBody" style="font-size:1rem;margin:8px 0 4px;white-space:pre-wrap"></p>
+    <div class="prow2">
+      <button class="btn ghost" id="cfNo">Cancel</button>
+      <button class="btn primary" id="cfYes">OK</button>
+    </div>
+    <button class="btn ghost block hide" id="cfMid" style="margin-top:9px"></button>
+  </div>
+</dialog>
+
+<dialog id="historyDlg" aria-labelledby="hTitle">
+  <div class="sheet">
+    <div class="dhead"><h2 id="hTitle">History</h2><button class="iconbtn dlgClose" aria-label="Close"></button></div>
+    <div id="histList"></div>
+    <div class="prow2"><button class="btn ghost block" id="histClear">Clear history</button></div>
+  </div>
+</dialog>
+
+<dialog id="navDlg" aria-labelledby="nTitle">
+  <div class="sheet">
+    <div class="dhead"><h2 id="nTitle">Questions</h2><button class="iconbtn dlgClose" aria-label="Close"></button></div>
+    <div class="mu" style="font-size:.85rem">Tap a question to jump to it.</div>
+    <div class="navgrid" id="navGrid"></div>
+    <div class="prow2"><button class="btn ghost block" id="navFinish">Finish now</button></div>
+  </div>
+</dialog>
+
+<dialog id="kbdDlg" aria-labelledby="kTitle">
+  <div class="sheet">
+    <div class="dhead"><h2 id="kTitle">Keyboard shortcuts</h2><button class="iconbtn dlgClose" aria-label="Close"></button></div>
+    <div class="drow"><span class="lbl">Choose an answer</span><span><kbd>1</kbd>–<kbd>6</kbd> / <kbd>A</kbd>–<kbd>F</kbd></span></div>
+    <div class="drow"><span class="lbl">Previous / next question</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+    <div class="drow"><span class="lbl">Next, or finish on the last question</span><span><kbd>Enter</kbd></span></div>
+    <div class="drow"><span class="lbl">Flag the current question</span><span><kbd>F</kbd></span></div>
+    <div class="drow"><span class="lbl">Pause and exit</span><span><kbd>Esc</kbd></span></div>
+    <div class="drow"><span class="lbl">Search sets (library)</span><span><kbd>/</kbd></span></div>
+  </div>
+</dialog>
+
+<div id="spot" class="hide"></div>
+<div id="tip" class="hide" role="dialog" aria-label="Tutorial">
+  <div class="trow"><span class="mu" id="tuStep" style="font-size:.8rem"></span><span style="display:flex;gap:6px"><button class="btn ghost sm" id="tuDemo">Try demo</button><button class="btn ghost sm" id="tuSkip">Skip</button></span></div>
+  <b id="tuTitle"></b><div class="mu" id="tuBody" style="font-size:.9rem"></div>
+  <div class="track" style="margin:10px 0 4px"><i id="tuProg"></i></div>
+  <div class="rowbtns" style="margin-top:8px"><button class="btn ghost sm" id="tuBack">Back</button><button class="btn primary sm" id="tuNext">Next</button></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<style>
+.qpad{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+.sk{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 14px;margin-bottom:9px;display:flex;align-items:center;gap:12px;min-height:68px;position:relative;overflow:hidden}
+.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--card2) 50%,transparent);animation:shim 1.4s infinite;transform:translateX(-100%)}
+@keyframes shim{100%{transform:translateX(100%)}}
+.sk .b{background:var(--card2);border-radius:8px}
+.sk .bt{width:42px;height:42px;border-radius:12px;flex:none}
+.sk .bc{flex:1;display:flex;flex-direction:column;gap:7px}
+.sk .bl1{width:60%;height:15px}
+.sk .bl2{width:38%;height:11px}
+#setList.list .set{box-shadow:none;border-radius:11px}
+#setList.list .tile{width:32px;height:32px;border-radius:9px;font-size:.85rem}
+.tile[data-h]{background:hsl(var(--h) 75% 93%);color:hsl(var(--h) 62% 34%)}
+:root[data-theme="dark"] .tile[data-h]{background:hsl(var(--h) 38% 26%);color:hsl(var(--h) 78% 80%)}
+.topic{display:inline-block;font-size:.72rem;font-weight:700;color:var(--ac);background:var(--ac-soft);border-radius:999px;padding:2px 10px;margin:0 0 8px}
+.wl{width:100%;font-size:.82rem;padding-top:6px}
+.grp{cursor:pointer;user-select:none}
+.grp .chev{display:inline-flex;transition:transform .2s}
+.grp.closed .chev{transform:rotate(-90deg)}
+[dir=rtl] .grp .chev{transform:scaleX(-1)}
+[dir=rtl] .grp.closed .chev{transform:scaleX(-1) rotate(-90deg)}
+#spot{position:fixed;z-index:1001;border-radius:14px;box-shadow:0 0 0 3px var(--ac),0 0 0 100vmax rgba(8,12,18,.55);pointer-events:none;transition:all .25s ease}
+#tip{position:fixed;z-index:1002;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 24px));background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:8px 16px 14px;box-shadow:var(--sh-lg)}
+#tip .trow{display:flex;justify-content:space-between;align-items:center}
+#tip b{display:block;font-size:1.05rem;margin:2px 0}
+[dir=rtl] .sw i{left:auto;right:3px}
+[dir=rtl] .sw[aria-checked=true] i{right:24px}
+[dir=rtl] #prevBtn .arr{display:inline-block;transform:scaleX(-1)}
+@media(prefers-reduced-motion:reduce){.sk::after{animation:none;background:var(--card2);transform:none}#spot{transition:none}}
+</style>
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={
+  get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC={
+  gear:svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
+  hist:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'),
+  search:svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'),
+  x:svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  check:svg('<path d="M5 12l5 5 9-10"/>'),
+  pause:svg('<rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/>'),
+  clock:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>'),
+  flag:svg('<path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/>'),
+  list:svg('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+  grid:svg('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')
+};
+const LT=['A','B','C','D','E','F'];
+const DEFAULT_CATALOGS=['https://gist.githubusercontent.com/alielfatih/944652c919d4e5cee2f2463b4c33f994/raw/index.json'];
+
+/* ================= state ================= */
+let S=Object.assign({theme:'auto',size:'M',lang:'auto',rtl:'auto',ad:true,shufQ:true,shufO:false,fb:true,exam:false,per:1,timer:'off',tq:60,ta:10,toa:'wait',split:'off',splitN:20,ask:true,swipe:true,layout:'cards',ex:true,maxP:5,cats:[]},LS.get('mq.settings',{}));
+if(!Array.isArray(S.cats))S.cats=DEFAULT_CATALOGS.slice();
+if(!S.cats.length)S.cats=DEFAULT_CATALOGS.slice();
+
+/* ================= i18n (EN / AR) ================= */
+const LANG=(S.lang==='ar'||(S.lang!=='en'&&/^ar/i.test(navigator.language||'')))?'ar':'en';
+const AD='٠١٢٣٤٥٦٧٨٩';
+const num=n=>(LANG==='ar'&&S.ad)?String(n).replace(/\d/g,d=>AD[d]):String(n);
+const T={
+'Library':'بنك الأسئلة','Create':'إضافة أسئلة','Search sets…':'ابحث في مجموعات الأسئلة…','Select':'تحديد','Done':'تم','Cancel':'إلغاء','Start sets':'ابدأ المجموعات','Sets':'مجموعات','Answered':'أُجيب','Accuracy':'الدقة','Sessions':'جلسات',
+'No question sets yet':'لا توجد مجموعات أسئلة بعد','Load the built-in catalog or create your own questions.':'حمّل الفهرس الجاهز أو أنشئ أسئلتك الخاصة.','Create questions':'أنشئ أسئلة','No matches found':'لا توجد نتائج',
+'Your questions':'أسئلتك','Set name (optional)':'اسم المجموعة (اختياري)','Load file':'اختر ملفًا','Sample':'نموذج','Clear':'مسح','Start quiz':'ابدأ الاختبار','Save to library':'حفظ في المكتبة','Format guide':'دليل التنسيق','Copy guide':'انسخ الدليل','Copy AI prompt':'انسخ أمر الذكاء الاصطناعي',
+'Resume':'استئناف','paused':'متوقفة مؤقتًا','answered':'أُجيب عنها','Discard this paused quiz?':'حذف هذا الاختبار المتوقف؟','Discard':'حذف','Keep':'إبقاء','Paused quiz':'اختبار متوقف','Start over':'البدء من جديد',
+'Prev':'السابق','Next':'التالي','Finish':'إنهاء','Question':'سؤال','review':'مراجعة',
+'Results':'النتائج','Correct':'صحيحة','Wrong':'خاطئة','Time':'الوقت','By set':'حسب المجموعة','Retry missed':'إعادة الأخطاء','Review answers':'مراجعة الإجابات','Practice flagged':'تدريب على المُعلَّمة','Retake quiz':'إعادة الاختبار','Back to library':'العودة إلى المكتبة','Next session':'الجلسة التالية','Session':'الجلسة','of':'من','correct':'صحيحة',
+'Perfect score! 🎉':'نتيجة كاملة! 🎉','Great work!':'عمل رائع!','Keep going':'واصل','Review recommended':'يُنصح بالمراجعة','Well done!':'أحسنت!','Incorrect':'خاطئة','Explanation':'الشرح',
+'Settings':'الإعدادات','Close':'إغلاق','Appearance':'المظهر','Theme':'السمة','Auto':'تلقائي','Light':'فاتح','Dark':'داكن','Text size':'حجم النص','Language':'اللغة','Direction':'الاتجاه','Arabic digits':'الأرقام العربية','Quiz behavior':'سلوك الاختبار','Shuffle questions':'خلط الأسئلة','Shuffle options':'خلط الخيارات','Instant feedback':'تصحيح فوري','Exam mode (results at the end)':'وضع الامتحان (النتائج في النهاية)','Questions per page':'عدد الأسئلة في الصفحة','Split sets into sessions':'تقسيم المجموعات إلى جلسات','Off':'إيقاف','By size':'حسب الحجم','By count':'حسب العدد','Questions per session':'الأسئلة في الجلسة','Number of sessions':'عدد الجلسات','Ask to show results when finished':'اقتراح عرض النتائج عند الانتهاء','Swipe to change question':'السحب للتنقل بين الأسئلة',
+'Timer':'المؤقت','Per Q':'لكل سؤال','Whole':'الاختبار كله','Seconds per question':'ثوانٍ لكل سؤال','Minutes for whole quiz':'دقائق للاختبار كله','After time runs out':'بعد انتهاء الوقت','Wait for me':'انتظرني','Move on automatically':'انتقل تلقائيًا','Time is up for this question':'انتهى وقت هذا السؤال','Time — next question':'انتهى الوقت — السؤال التالي',
+'Question catalogs':'فهارس الأسئلة','Add':'إضافة','Refresh catalogs':'تحديث الفهارس','Remove catalog':'إزالة الفهرس','No catalogs yet.':'لا توجد فهارس بعد.','Loading…':'جارٍ التحميل…','Loading catalog…':'جارٍ تحميل الفهرس…','Enter a http(s) URL':'أدخل رابط http(s)','Load failed — check the URL and that it allows cross-site loading.':'فشل التحميل — تحقق من الرابط ومن السماح بالتحميل من مواقع أخرى.','Refreshing…':'جارٍ التحديث…','Nothing loaded.':'لم يُحمَّل شيء.',
+'Data':'البيانات','Export data (sets & progress)':'تصدير البيانات (المجموعات والتقدم)','Export':'تصدير','Import data':'استيراد بيانات','Import':'استيراد','Clear quiz history':'مسح سجل الاختبارات','Clear':'مسح','Reset everything':'إعادة تعيين الكل','Reset':'إعادة تعيين','Quick tutorial':'جولة تعريفية','Replay':'إعادة','Keyboard shortcuts':'اختصارات لوحة المفاتيح','Show':'عرض',
+'History':'السجل','Clear history':'مسح السجل','No attempts yet.':'لا توجد محاولات بعد.','Questions':'الأسئلة','Tap a question to jump to it.':'انقر على سؤال للانتقال إليه.','Finish now':'إنهاء الآن','Choose an answer':'اختر إجابة','Previous / next question':'السؤال السابق / التالي','Next, or finish on the last question':'التالي، أو الإنهاء في السؤال الأخير','Flag the current question':'تعليم السؤال الحالي','Pause and exit':'إيقاف مؤقت والخروج','Search sets (library)':'البحث في المكتبة','Skip':'تخطي','Back':'رجوع','Skip tour':'تخطي الجولة','Tutorial':'الجولة التعريفية',
+'All questions answered. Show results now?':'تمت الإجابة على جميع الأسئلة. هل تريد عرض النتائج الآن؟','Show results':'عرض النتائج','Not now':'ليس الآن','question unanswered. Finish anyway?':'سؤالًا بلا إجابة. الإنهاء رغم ذلك؟','Finish anyway?':'الإنهاء رغم ذلك؟',"Time's up! Your answers have been recorded.":'انتهى الوقت! تم تسجيل إجاباتك.',"Time's up":'انتهى الوقت','Exam mode and timed quizzes can’t be paused. Finish now instead?':'وضع الامتحان والاختبارات المؤقتة لا يمكن إيقافها. الإنهاء الآن؟','Clear all quiz history?':'مسح كل سجل الاختبارات؟','Clear quiz history and best scores?':'مسح السجل وأفضل النتائج؟','History cleared':'تم مسح السجل','This removes ALL sets, progress and history. This cannot be undone.':'سيُحذف كل شيء: المجموعات والتقدم والسجل. لا يمكن التراجع.','Reset everything?':'إعادة تعيين الكل؟','Cleared ✓':'تم المسح ✓',
+'Quiz paused — resume anytime':'أُوقف الاختبار مؤقتًا — استئنفه في أي وقت','Flagged for review':'عُلِّم للمراجعة','Flag removed':'أُزيلت العلامة','Saved to library':'حُفظ في المكتبة','Copied':'تم النسخ','Nothing to retry':'لا شيء لإعادته','No flagged questions':'لا توجد أسئلة مُعلَّمة','No questions to practice':'لا توجد أسئلة للتدريب','Storage full — sets kept in memory only':'الذاكرة ممتلئة — بقيت المجموعات في الذاكرة المؤقتة فقط',
+'Invalid JSON':'JSON غير صالح','No valid questions found in JSON':'لا توجد أسئلة صالحة في JSON','No valid questions found. Check the format guide below.':'لا توجد أسئلة صالحة. راجع دليل التنسيق أدناه.','Import complete':'اكتمل الاستيراد','Not a McQuiz backup':'الملف ليس نسخة احتياطية من McQuiz',
+'Total visits':'إجمالي الزيارات','Set layout':'عرض المجموعات','Toggle layout':'تبديل العرض','Question navigator':'تنقل بين الأسئلة','Clear search':'مسح البحث','Flag question':'تعليم السؤال','Pause and exit':'إيقاف مؤقت والخروج','Start':'ابدأ','set':'مجموعة','sets':'مجموعات','Combined':'مدمجة',
+'Two tabs':'تبويبان','Browse question sets or create your own.':'تصفّح مجموعات الأسئلة أو أنشئ أسئلتك.','Search':'بحث','Find any set instantly.':'اعثر على أي مجموعة فورًا.','Combine sets':'ادمج المجموعات','Select lets you tick several sets and quiz them together.':'«تحديد» يتيح اختيار عدة مجموعات واختبارها معًا.','Every attempt is saved — track your best scores.':'كل محاولة تُحفظ — تابع أفضل نتائجك.','Theme, language, timers, sessions and more.':'السمة واللغة والمؤقتات والجلسات والمزيد.',
+'Show explanations':'إظهار الشرح','Set layout':'عرض المجموعات','Cards':'بطاقات','List':'قائمة','Paused quizzes to keep':'عدد الاختبارات المتوقفة المحفوظة','Shows one question at a time and moves forward only.':'يعرض سؤالًا واحدًا في كل مرة ويتقدم للأمام فقط.',
+'Offline':'دون اتصال','Cache catalogs for offline':'تخزين الفهارس دون اتصال','Clear offline cache':'مسح الذاكرة المؤقتة دون اتصال','Clear the offline cache?':'مسح الذاكرة المؤقتة دون اتصال؟','Question sets are always saved on this device. Catalogs can also be cached so you can add sets without internet.':'تُحفظ مجموعات الأسئلة دائمًا على هذا الجهاز. يمكن أيضًا تخزين الفهارس مؤقتًا لإضافة مجموعات دون إنترنت.',
+'Try demo':'جرّب نموذجًا','Tutorial demo':'اختبار تجريبي','just now':'الآن','yesterday':'أمس'
+};
+const tr=k=>(LANG==='ar'&&T[k])||k;
+const qlabel=n=>LANG==='ar'?(n===1?'سؤال واحد':n===2?'سؤالان':n<=10?num(n)+' أسئلة':num(n)+' سؤال'):n+' Q';
+const sessTitle=(t,i,n)=>LANG==='ar'?`${t} — الجلسة ${num(i)} من ${num(n)}`:`${t} — Session ${i}/${n}`;
+const combinedTitle=n=>LANG==='ar'?`مدمجة · ${num(n)} ${n===1?'مجموعة':'مجموعات'}`:`Combined · ${n} sets`;
+const startLbl=n=>LANG==='ar'?`ابدأ ${num(n)} ${n===1?'مجموعة':'مجموعات'}`:`Start ${n} set${n===1?'':'s'}`;
+const parsedMsg=(n,ns)=>LANG==='ar'?`✓ تم تحليل ${num(n)} سؤالًا${ns>1?` في ${num(ns)} مجموعات`:''}`:`✓ Parsed ${n} question${n===1?'':'s'}${ns>1?` in ${ns} sets`:''}`;
+const loadedMsg=(n,f)=>LANG==='ar'?`تم تحميل ${num(n)} ${n===1?'مجموعة':'مجموعات'}${f?` · فشل ${num(f)}`:''}`:`Loaded ${n} set${n===1?'':'s'}${f?` · ${f} failed`:''}`;
+const rsubMsg=(r,t)=>LANG==='ar'?`${num(r)} ${tr('of')} ${num(t)} ${tr('correct')}`:`${r} of ${t} correct`;
+const ORIG=new WeakMap(),TSKIP='#qArea,#setList,#histList,#navGrid,#bySet,pre,textarea,script,style';
+function trDom(){
+  if(LANG!=='ar')return;
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){
+    if(n.parentElement.closest(TSKIP))continue;
+    if(!ORIG.has(n))ORIG.set(n,n.nodeValue);
+    const o=ORIG.get(n),k=o.trim();
+    if(k&&T[k])n.nodeValue=o.replace(k,T[k]);
+  }
+  document.querySelectorAll('[placeholder],[aria-label]').forEach(e=>{
+    ['placeholder','aria-label'].forEach(a=>{
+      if(!e.hasAttribute(a))return;
+      const v=e.getAttribute(a);
+      if(T[v])e.setAttribute(a,T[v]);
+    });
+  });
+}
+
+/* ================= state ================= */
+let LIB=LS.get('mq.library',[]);
+if(!Array.isArray(LIB))LIB=[];
+let PAUSED=LS.get('mq.paused',[]);
+if(!Array.isArray(PAUSED))PAUSED=[];
+let HISTORY=LS.get('mq.history',[]);
+if(!Array.isArray(HISTORY))HISTORY=[];
+let BEST=LS.get('mq.best',{})||{};
+let FLAGS=LS.get('mq.flags',{})||{};
+let Q=null;
+let selMode=false, selIds=new Set();
+let tickH=null;
+
+function saveS(){LS.set('mq.settings',S)}
+function saveLib(){if(!LS.set('mq.library',LIB))toast('Storage full — sets kept in memory only')}
+function savePaused(){LS.set('mq.paused',PAUSED)}
+function saveHist(){LS.set('mq.history',HISTORY);LS.set('mq.best',BEST)}
+function saveFlags(){LS.set('mq.flags',FLAGS)}
+const getSet=id=>LIB.find(s=>s.id===id);
+const uid=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ================= theming ================= */
+const mqDark=matchMedia('(prefers-color-scheme: dark)');
+function applyS(){
+  const dark=S.theme==='auto'?mqDark.matches:S.theme==='dark';
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  document.documentElement.style.fontSize={S:'15px',M:'16px',L:'18px'}[S.size]||'16px';
+  document.documentElement.dir=(S.rtl==='rtl'||(S.rtl==='auto'&&LANG==='ar'))?'rtl':'ltr';
+  const tc=$('#theme-color');if(tc)tc.setAttribute('content',dark?'#0f1119':'#f4f5f9');
+}
+mqDark.addEventListener('change',applyS);
+
+/* ================= toast & dialogs ================= */
+let toastH=null;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastH);toastH=setTimeout(()=>t.classList.remove('show'),2400)}
+function openDlg(d){d.showModal();trDom()}
+function confirmDlg(msg,yes,no,mid,title){
+  return new Promise(res=>{
+    const d=$('#confirmDlg');
+    $('#cfTitle').textContent=title||'';$('#cfTitle').classList.toggle('hide',!title);
+    $('#cfBody').textContent=msg;
+    $('#cfYes').textContent=yes||'OK';$('#cfNo').textContent=no||'Cancel';
+    $('#cfNo').classList.toggle('hide',!no);
+    const midB=$('#cfMid');
+    if(mid){midB.textContent=mid;midB.classList.remove('hide')}else midB.classList.add('hide');
+    let settled=false;
+    const done=v=>{if(settled)return;settled=true;d.close();res(v)};
+    $('#cfYes').onclick=()=>done(true);
+    $('#cfNo').onclick=()=>done(false);
+    midB.onclick=()=>done('mid');
+    d.oncancel=e=>{e.preventDefault();done(false)};
+    openDlg(d);
+    setTimeout(()=>$('#cfYes').focus({preventScroll:true}),30);
+  });
+}
+
+/* ================= parsing ================= */
+function normQ(o){
+  if(!o||typeof o!=='object')return null;
+  const q=String(o.q||o.question||o.text||'').trim();
+  if(!q)return null;
+  let opts=o.options||o.choices||o.answers;
+  if(!Array.isArray(opts))return null;
+  opts=opts.map(x=>typeof x==='object'&&x!==null?String(x.text||x.value||''):String(x)).map(s=>s.trim()).filter(Boolean);
+  if(opts.length<2)return null;
+  let a=o.answer!==undefined?o.answer:(o.correct!==undefined?o.correct:o.correctIndex);
+  if(typeof a==='string'){
+    const t=a.trim();
+    if(/^[A-Fa-f]$/.test(t))a=t.toUpperCase().charCodeAt(0)-65;
+    else{const i=opts.findIndex(x=>x===t);a=i>=0?i:parseInt(t,10)-1}
+  }
+  if(typeof a!=='number'||!isFinite(a))return null;
+  a=Math.round(a);
+  if(a<0||a>=opts.length)return null;
+  const tag=String(o.tag||o.t||o.topic||o.subject||o.module||'').trim();
+  return {q,options:opts,answer:a,explanation:String(o.explanation||o.exp||'').trim(),tag:tag};
+}
+function parseJSON(txt,fallbackTitle){
+  let data;
+  try{data=JSON.parse(txt)}
+  catch(e){
+    let msg='Invalid JSON: '+e.message;
+    const m=/position (\d+)/.exec(e.message);
+    if(m){
+      const ln=txt.slice(0,+m[1]).split('\n').length;
+      msg=LANG==='ar'?`JSON غير صالح في السطر ${num(ln)}`:`Invalid JSON on line ${ln}`;
+    }
+    throw new Error(msg);
+  }
+  let sets=[];
+  if(Array.isArray(data)){
+    if(data.length&&data[0]&&(data[0].options||data[0].choices))sets=[{title:fallbackTitle,questions:data}];
+    else sets=data.filter(x=>x&&typeof x==='object'&&(x.questions||x.mcqs||x.items)).map(x=>({title:x.title||x.name||fallbackTitle,questions:x.questions||x.mcqs||x.items}));
+  }else if(data&&typeof data==='object'){
+    if(Array.isArray(data.sets))sets=data.sets.map(x=>({title:(x&&x.title)||fallbackTitle,id:x&&x.id,questions:x&&(x.questions||x.mcqs||x.items)||[]}));
+    else if(Array.isArray(data.questions))sets=[{title:data.title||fallbackTitle,questions:data.questions}];
+    else if(Array.isArray(data.mcqs)||Array.isArray(data.items))sets=[{title:data.title||fallbackTitle,questions:data.mcqs||data.items}];
+  }
+  const out=[];
+  for(const st of sets){
+    const qs=(st.questions||[]).map(normQ).filter(Boolean);
+    if(qs.length)out.push({title:String(st.title||fallbackTitle||'Set'),questions:qs,id:st.id});
+  }
+  if(!out.length)throw new Error('No valid questions found in JSON');
+  return out;
+}
+function parseText(txt,fallbackTitle){
+  const lines=txt.split(/\r?\n/);const out=[];let cur=null;
+  const optRe=/^\(?([A-Fa-f])[\).:\-]\s+(.+)$/;
+  const qRe=/^(?:q(?:uestion)?)\s*[:.]\s*/i;
+  const ansRe=/^(?:answer|ans|correct)\s*[:.]?\s*/i;
+  const expRe=/^(?:explanation|exp|why)\s*[:.]?\s*/i;
+  const flush=()=>{if(cur&&cur.options.length>=2)out.push(cur);cur=null};
+  for(const raw of lines){
+    const line=raw.trim();
+    if(!line){flush();continue}
+    let m;
+    if(qRe.test(line)){flush();cur={q:line.replace(qRe,''),options:[],answer:-1,explanation:''};continue}
+    if((m=line.match(optRe))){if(cur)cur.options.push(m[2].trim());continue}
+    if(ansRe.test(line)){
+      if(cur){const v=line.replace(ansRe,'').trim();const mm=v.match(/^\(?([A-Fa-f])\)?\b/);
+        if(mm)cur.answer=mm[1].toUpperCase().charCodeAt(0)-65;
+        else{const n=parseInt(v,10);if(n>=1)cur.answer=n-1}}
+      continue;
+    }
+    if(expRe.test(line)){if(cur)cur.explanation=line.replace(expRe,'').trim();continue}
+    const bare=line.replace(/^\d{1,3}[\.)]\s+/, '');
+    if(cur&&cur.options.length>=2){flush();cur={q:bare,options:[],answer:-1,explanation:''}}
+    else if(cur){cur.q+=(cur.q?' ':'')+line}
+    else cur={q:bare,options:[],answer:-1,explanation:''};
+  }
+  flush();
+  const qs=out.map(normQ).filter(Boolean);
+  if(!qs.length)throw new Error('No valid questions found. Check the format guide below.');
+  return [{title:fallbackTitle||'My questions',questions:qs}];
+}
+const SAMPLE_NAME='General knowledge (sample)';
+const SAMPLE=[
+ {q:'What does CSS stand for?',options:['Computer Style Sheets','Cascading Style Sheets','Creative Style System','Coded Style Syntax'],answer:1,explanation:'CSS = Cascading Style Sheets. It describes how HTML elements are displayed.'},
+ {q:'Which planet is known as the Red Planet?',options:['Venus','Jupiter','Mars','Saturn'],answer:2,explanation:'Mars appears red due to iron oxide (rust) on its surface.'},
+ {q:'What is the value of 7 × 8?',options:['54','56','64','48'],answer:1,explanation:'7 × 8 = 56.'},
+ {q:'Which data structure works on First-In-First-Out (FIFO)?',options:['Stack','Queue','Tree','Graph'],answer:1,explanation:'A queue processes elements in the order they were added (FIFO). A stack is LIFO.'},
+ {q:'Who wrote the play "Romeo and Juliet"?',options:['Charles Dickens','Jane Austen','William Shakespeare','Mark Twain'],answer:2,explanation:'Romeo and Juliet was written by William Shakespeare around 1594–1596.'},
+ {q:'What is the chemical symbol for gold?',options:['Go','Gd','Au','Ag'],answer:2,explanation:'Au comes from the Latin word for gold, "aurum". Ag is silver.'}
+];
+
+/* ================= library ================= */
+function progressOf(key){
+  const p=PAUSED.find(x=>x.key===key);
+  if(!p)return 0;
+  return Math.round(p.picks.filter(x=>x>=0).length/p.qs.length*100);
+}
+function bestPill(id){
+  const b=BEST[id];
+  if(b==null)return '';
+  const cls=b>=80?'best':b>=50?'mid':'';
+  return `<span class="pill ${cls}">Best ${b}%</span>`;
+}
+function renderStats(){
+  const ans=HISTORY.reduce((a,h)=>a+h.total,0);
+  const cor=HISTORY.reduce((a,h)=>a+h.right,0);
+  const acc=ans?Math.round(cor/ans*100)+'%':'–';
+  $('#stats').innerHTML=
+    `<div class="stat"><b>${num(LIB.length)}</b><span>${tr('Sets')}</span></div>`+
+    `<div class="stat"><b>${num(ans)}</b><span>${tr('Answered')}</span></div>`+
+    `<div class="stat"><b>${acc}</b><span>${tr('Accuracy')}</span></div>`;
+}
+function renderCont(){
+  const w=$('#contWrap');
+  if(!PAUSED.length){w.innerHTML='';return}
+  w.innerHTML=PAUSED.map((p,i)=>{
+    const done=p.picks.filter(x=>x>=0).length;
+    return `<div class="cont">`+
+      `<div class="ct2"><b>${esc(p.title)}</b><small>${num(done)} / ${num(p.qs.length)} ${tr('answered')} · ${ago(p.t||Date.now())}</small></div>`+
+      `<button class="btn primary sm" data-resume="${i}">${tr('Resume')}</button>`+
+      `<button class="iconbtn" data-pdrop="${i}" aria-label="${tr('Discard this paused quiz?')}">${IC.x}</button>`+
+    `</div>`;
+  }).join('');
+  w.querySelectorAll('[data-resume]').forEach(b=>b.onclick=()=>resumePaused(+b.dataset.resume));
+  w.querySelectorAll('[data-pdrop]').forEach(b=>b.onclick=async()=>{
+    if(await confirmDlg('Discard this paused quiz?','Discard','Keep')){PAUSED.splice(+b.dataset.pdrop,1);savePaused();renderCont();renderLib()}
+  });
+}
+function ago(ts){
+  const m=Math.round((Date.now()-ts)/60000);
+  if(LANG==='ar'){
+    if(m<1)return 'الآن';
+    if(m<60)return `قبل ${num(m)} دقيقة`;
+    const h=Math.round(m/60);
+    if(h<24)return `قبل ${num(h)} ساعة`;
+    if(h<48)return 'أمس';
+    return new Date(ts).toLocaleDateString('ar');
+  }
+  if(m<1)return 'just now';
+  if(m<60)return `${m} min ago`;
+  const h=Math.round(m/60);
+  if(h<24)return `${h} h ago`;
+  if(h<48)return 'yesterday';
+  return new Date(ts).toLocaleDateString();
+}
+const hue=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+let OPENS=LS.get('mq.open',{})||{};
+function renderLib(){
+  renderStats();renderCont();
+  const f=$('#flt').value.trim().toLowerCase();
+  $('#searchWrap').classList.toggle('has',!!f);
+  let sets=LIB;
+  if(f)sets=sets.filter(s=>(s.title||'').toLowerCase().includes(f));
+  const wrap=$('#setList');
+  $('#libHint').classList.toggle('hide',LIB.length>0);
+  if(!sets.length){
+    wrap.innerHTML=f?`<div class="card hint"><b>${tr('No matches found')}</b></div>`:'';
+    return;
+  }
+  const groups=[...new Set(sets.map(s=>s.src||'Questions'))];
+  wrap.classList.toggle('list',S.layout==='list');
+  wrap.innerHTML=groups.map(g=>{
+    const items=sets.filter(s=>(s.src||'Questions')===g);
+    const open=OPENS[g]!==false;
+    return `<div class="grp${open?'':' closed'}" data-g="${esc(g)}" role="button" tabindex="0" aria-expanded="${open}"><span class="chev" aria-hidden="true">▾</span>${esc(g)} · ${num(items.length)}</div>`+
+      (open?items.map(s=>{
+      const prog=progressOf(s.id);
+      const checked=selIds.has(s.id);
+      const plan=PLAN[s.id];
+      const sess=plan?`<span class="pill">${tr('Sessions')} ${num(plan.done.filter(Boolean).length)}/${num(plan.n)}</span>`:'';
+      return `<div class="set" data-id="${s.id}">`+
+        (selMode?`<button class="ck ${checked?'on':''}" data-ck="${s.id}" aria-label="${tr('Select')} ${esc(s.title)}" aria-pressed="${checked}">${checked?IC.check:''}</button>`:'')+
+        `<button class="main" data-open="${s.id}">`+
+          `<span class="tile" data-h style="--h:${hue(s.title||'?')}" aria-hidden="true">${esc((s.title||'?').charAt(0).toUpperCase())}</span>`+
+          `<span class="st"><b dir="auto">${esc(s.title)}</b>`+
+          `<span class="meta"><span>${qlabel(s.questions.length)}</span>`+
+          (prog>0?`<span class="pbar" aria-hidden="true"><i style="width:${prog}%"></i></span><span>${num(prog)}%</span>`:'')+
+          `</span></span>`+
+          sess+
+          bestPill(s.id)+
+        `</button>`+
+      `</div>`;
+    }).join(''):'');
+  }).join('');
+  wrap.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+    if(selMode)toggleSel(b.dataset.open);else maybeStart(b.dataset.open);
+  });
+  wrap.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>toggleSel(b.dataset.ck));
+  wrap.querySelectorAll('.grp').forEach(h=>h.onclick=()=>{
+    const k=h.dataset.g;
+    OPENS[k]=OPENS[k]===false;
+    LS.set('mq.open',OPENS);
+    renderLib();
+  });
+}
+function toggleSel(id){
+  if(selIds.has(id))selIds.delete(id);else selIds.add(id);
+  $('#selStart').textContent=startLbl(selIds.size);
+  renderLib();
+}
+function setSelMode(on){
+  selMode=on;selIds.clear();
+  $('#selBtn').textContent=on?tr('Done'):tr('Select');
+  $('#selbar').classList.toggle('hide',!on);
+  $('#selStart').textContent=tr('Start sets');
+  renderLib();
+}
+
+/* ================= start / resume / pause ================= */
+const pausedKey=ids=>ids.slice().sort().join('+');
+let PLAN=LS.get('mq.plan',{})||{};
+function savePlan(){LS.set('mq.plan',PLAN)}
+function planSessions(setId){
+  const s=getSet(setId);if(!s)return null;
+  const nq=s.questions.length;
+  let n=1;
+  if(S.split==='size')n=Math.max(1,Math.ceil(nq/Math.max(1,S.splitN)));
+  else if(S.split==='count')n=Math.max(1,Math.min(S.splitN,nq));
+  return n>1?n:null;
+}
+function getPlan(setId){
+  const n=planSessions(setId);
+  if(!n)return null;
+  const s=getSet(setId);
+  let p=PLAN[setId];
+  if(!p||p.n!==n||!Array.isArray(p.order)||p.order.length!==n){
+    const idx=shuffle(s.questions.map((_,i)=>i));
+    const size=Math.ceil(s.questions.length/n);
+    const order=[];for(let i=0;i<n;i++)order.push(idx.slice(i*size,(i+1)*size));
+    p={n:n,order:order,done:order.map(()=>false)};
+    PLAN[setId]=p;savePlan();
+  }
+  return p;
+}
+function maybeStart(id){
+  const p=PAUSED.find(x=>x.key===pausedKey([id]));
+  if(p){
+    confirmDlg(`${LANG==='ar'?`لديك جلسة متوقفة لـ«${p.title}»`:`You have a paused session for “${p.title}”.`}`,tr('Start over'),tr('Resume'),tr('Cancel'),tr('Paused quiz'))
+      .then(v=>{
+        if(v==='mid')resumePaused(PAUSED.indexOf(p));
+        else if(v===true){PAUSED.splice(PAUSED.indexOf(p),1);savePaused();renderCont();startQuiz([id])}
+      });
+    return;
+  }
+  const plan=PLAN[id];
+  if(plan&&plan.done.every(Boolean)){
+    confirmDlg(LANG==='ar'?'أكملت جميع الجلسات في هذه المجموعة. البدء من جديد؟':'You finished all sessions in this set. Start over?',tr('Start over'),tr('Cancel'),null,tr('Paused quiz'))
+      .then(v=>{if(v===true){delete PLAN[id];savePlan();startQuiz([id])}});
+    return;
+  }
+  startQuiz([id]);
+}
+function buildQuestions(setIds){
+  const qs=[];
+  setIds.forEach(id=>{
+    const s=getSet(id);if(!s)return;
+    s.questions.forEach((q,qi)=>qs.push(Object.assign({},q,{setId:id,ref:qi})));
+  });
+  return qs;
+}
+function startQuiz(setIds,opts){
+  opts=opts||{};
+  const srcSets=setIds.map(getSet).filter(Boolean);
+  if(!srcSets.length)return;
+  let qs,plan=null,session=null;
+  if(opts.onlyIdx){
+    const base=buildQuestions(setIds);
+    qs=opts.onlyIdx.map(i=>base[i]).filter(Boolean);
+  }else if(setIds.length===1&&!opts.noPlan){
+    const s=srcSets[0];
+    plan=getPlan(s.id);
+    if(plan){
+      let si=plan.done.findIndex(d=>!d);
+      if(si<0)si=0;
+      session={i:si,n:plan.n};
+      qs=plan.order[si].map(ref=>Object.assign({},s.questions[ref],{setId:s.id,ref:ref}));
+    }else qs=buildQuestions(setIds);
+  }else qs=buildQuestions(setIds);
+  if(!qs.length){toast(tr('No questions to practice'));return}
+  if(!plan&&!opts.noPlan&&S.shufQ)shuffle(qs);
+  if(S.shufO)qs.forEach(q=>{
+    const order=shuffle(q.options.map((_,i)=>i));
+    q.options=order.map(i=>q.options[i]);
+    q.answer=order.indexOf(q.answer);
+  });
+  let title=opts.title||(setIds.length===1?srcSets[0].title:combinedTitle(setIds.length));
+  if(session)title=sessTitle(title,session.i+1,session.n);
+  Q={qs:qs,picks:new Array(qs.length).fill(-1),i:0,
+     title:title,setIds:setIds.slice(),
+     plan:plan&&session?{setId:setIds[0],session:session}:null,
+     exam:S.exam,fb:S.fb&&!S.exam,
+     startT:Date.now(),finished:false,review:false,left:null,qLeft:null};
+  showView('quiz');
+  $('#qTitle').textContent=Q.title;
+  startTimer();
+  renderQ();
+}
+function resumePaused(i){
+  const p=PAUSED[i];if(!p)return;
+  PAUSED.splice(i,1);savePaused();renderCont();
+  Q=p.q;Q.startT=Date.now();Q.finished=false;
+  showView('quiz');
+  $('#qTitle').textContent=Q.title;
+  startTimer();
+  renderQ();
+}
+function pauseQuiz(){
+  if(!Q||Q.review||Q.finished)return;
+  if(Q.exam||S.timer!=='off'){
+    confirmDlg(tr('Exam mode and timed quizzes can’t be paused. Finish now instead?'),tr('Finish'),tr('Keep going'))
+      .then(v=>{if(v)finish()});
+    return;
+  }
+  if(Q.picks.every(x=>x<0)&&Q.i===0){Q=null;stopTimer();showView('home');renderLib();return}
+  stopTimer();cancelAdv();
+  PAUSED.unshift({key:pausedKey(Q.setIds),title:Q.title,qs:Q.qs,picks:Q.picks,i:Q.i,setIds:Q.setIds,q:Q,t:Date.now()});
+  if(PAUSED.length>Math.max(1,S.maxP|0))PAUSED.pop();
+  savePaused();
+  Q=null;
+  showView('home');renderLib();
+  toast(tr('Quiz paused — resume anytime'));
+}
+
+/* ================= quiz rendering ================= */
+function isLocked(qi){
+  if(Q.review)return true;
+  if(Q.exam)return false;
+  return Q.fb&&Q.picks[qi]>=0;
+}
+function isFlagged(q){
+  const arr=FLAGS[q.setId];
+  return !!(arr&&arr.indexOf(q.ref)>=0);
+}
+function qPer(){return S.timer==='q'?1:Math.max(1,S.per|0)}
+function renderQ(){
+  const per=qPer();
+  const page=Math.floor(Q.i/per);
+  const from=page*per,to=Math.min(Q.qs.length,from+per);
+  const area=$('#qArea');
+  area.innerHTML=Q.qs.slice(from,to).map((q,k)=>{
+    const qi=from+k,locked=isLocked(qi),pickIdx=Q.picks[qi];
+    const flagged=isFlagged(q);
+    let fb='';
+    if(locked&&pickIdx>=0){
+      const right=pickIdx===q.answer;
+      fb=`<div class="feedback ${right?'good':'badf'}"><b>${right?tr('Correct'):tr('Incorrect')}</b>`+
+         `<span class="fbline">${right?tr('Well done!'):((LANG==='ar'?'الإجابة الصحيحة: ':'Correct answer: ')+esc(LT[q.answer])+'. '+esc(q.options[q.answer]))}</span></div>`;
+      if(q.explanation&&S.ex)fb+=`<div class="expl"><b>${tr('Explanation')}</b>${esc(q.explanation)}</div>`;
+    }
+    return `<div class="qcard">`+
+      `<div class="qhead"><span class="qtag">${tr('Question')} ${num(qi+1)}</span>`+
+      `<button class="flag ${flagged?'on':''}" data-flag="${qi}" aria-label="${tr('Flag question')}" aria-pressed="${flagged}">${IC.flag}</button></div>`+
+      (q.tag?`<div class="topic">${esc(q.tag)}</div>`:'')+
+      `<div class="qtext" dir="auto">${esc(q.q)}</div>`+
+      q.options.map((o,oi)=>{
+        let cls='opt';
+        if(locked){
+          if(oi===q.answer)cls+=' ok';
+          else if(oi===pickIdx)cls+=' no';
+          else cls+=' dim';
+        }else if(pickIdx===oi)cls+=' sel';
+        return `<button class="${cls}" data-pick="${qi}" data-oi="${oi}" ${locked?'disabled':''}>`+
+          `<span class="lt">${LT[oi]||'·'}</span><span class="tx" dir="auto">${esc(o)}</span></button>`;
+      }).join('')+
+      fb+
+    `</div>`;
+  }).join('');
+  area.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pickAnswer(+b.dataset.pick,+b.dataset.oi));
+  area.querySelectorAll('[data-flag]').forEach(b=>b.onclick=()=>toggleFlag(+b.dataset.flag));
+  $('#prevBtn').disabled=Q.i===0;
+  const per2=qPer();
+  const last=Q.i+per2>=Q.qs.length;
+  $('#nextBtn').textContent=Q.review?tr('Done'):last?tr('Finish'):tr('Next');
+  $('#posLbl').textContent=`${num(Q.i+1)} / ${num(Q.qs.length)}`;
+  const done=Q.picks.filter(x=>x>=0).length;
+  $('#navChipTxt').textContent=`${num(done)}/${num(Q.qs.length)}`;
+  $('#trackFill').style.width=(done/Q.qs.length*100)+'%';
+  const dots=$('#dots');
+  if(per>1&&to-from>1){
+    dots.classList.remove('hide');
+    dots.innerHTML=Q.qs.slice(from,to).map((_,k)=>{
+      const qi=from+k,p=Q.picks[qi];
+      let c='';
+      if(isLocked(qi)&&p>=0)c=p===Q.qs[qi].answer?'right':'wrong';
+      else if(p>=0)c='cur';
+      if(k===0)c+=' cur';
+      return `<span class="${c}"></span>`;
+    }).join('');
+  }else dots.classList.add('hide');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function pickAnswer(qi,oi){
+  if(!Q||Q.finished||isLocked(qi))return;
+  Q.picks[qi]=oi;
+  renderQ();
+  trDom();
+  maybeAuto();
+}
+function maybeAuto(){
+  if(!Q||Q.demo||!S.ask||Q.exam||Q.review||Q.finished||Q.autoAsked)return;
+  if(Q.picks.some(x=>x<0))return;
+  Q.autoAsked=true;
+  setTimeout(()=>{
+    if(!Q||Q.finished||Q.review||$$('dialog[open]').length)return;
+    confirmDlg(tr('All questions answered. Show results now?'),tr('Show results'),tr('Not now')).then(v=>{if(v)finish()});
+  },600);
+}
+function toggleFlag(qi){
+  const q=Q.qs[qi];
+  const arr=FLAGS[q.setId]||(FLAGS[q.setId]=[]);
+  const at=arr.indexOf(q.ref);
+  if(at>=0)arr.splice(at,1);else arr.push(q.ref);
+  saveFlags();
+  renderQ();
+  toast(at>=0?'Flag removed':'Flagged for review');
+}
+$('#prevBtn').onclick=()=>{if(Q&&Q.i>0){Q.i=Math.max(0,Q.i-qPer());renderQ()}};
+$('#nextBtn').onclick=()=>{
+  if(!Q)return;
+  const per=qPer();
+  if(Q.review){if(Q.i+per>=Q.qs.length){exitReview()}else{Q.i+=per;renderQ()}return}
+  if(Q.i+per>=Q.qs.length)maybeFinish();
+  else{Q.i+=per;renderQ();if(S.timer==='q'&&!tickH&&!Q.finished)startTimer()}
+};
+function maybeFinish(){
+  const un=Q.picks.filter(x=>x<0).length;
+  const unMsg=LANG==='ar'
+    ?(un===1?tr('question unanswered. Finish anyway?'):`${num(un)} أسئلة بلا إجابة. ${tr('Finish anyway?')}`)
+    :`${un} question${un===1?'':'s'} unanswered. Finish anyway?`;
+  if(un>0)confirmDlg(unMsg,tr('Finish'),tr('Keep going')).then(v=>{if(v)finish()});
+  else if(S.ask)confirmDlg(tr('All questions answered. Show results now?'),tr('Show results'),tr('Not now')).then(v=>{if(v)finish()});
+  else finish();
+}
+
+/* ================= navigator ================= */
+$('#navBtn').onclick=()=>{
+  if(!Q)return;
+  const g=$('#navGrid');
+  g.innerHTML=Q.qs.map((q,k)=>{
+    const p=Q.picks[k];let c='';
+    if(isLocked(k)&&p>=0)c=p===q.answer?'right':'wrong';
+    else if(p>=0)c='ans';
+    if(k===Q.i)c+=' cur';
+    return `<button class="${c}" data-go="${k}" aria-label="Question ${k+1}">${k+1}${isFlagged(q)?'<span class="fl"></span>':''}</button>`;
+  }).join('');
+  g.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+    $('#navDlg').close();
+    Q.i=+b.dataset.go;renderQ();
+  });
+  openDlg($('#navDlg'));
+};
+$('#navFinish').onclick=()=>{$('#navDlg').close();if(Q.review)exitReview();else maybeFinish()};
+
+/* ================= timer ================= */
+function startTimer(){
+  stopTimer();
+  if(!Q||Q.review||Q.finished)return;
+  if(S.timer==='all'){
+    Q.left=S.ta*60;
+    tickH=setInterval(tickAll,250);tickAll();
+  }else if(S.timer==='q'){
+    Q.qLeft=S.tq;
+    Q.qDeadline=Date.now()+S.tq*1000;
+    tickH=setInterval(tickQ,250);tickQ();
+  }else updateTimerChip(null);
+}
+function stopTimer(){if(tickH){clearInterval(tickH);tickH=null}}
+function tickAll(){
+  if(!Q)return;
+  Q.left=Math.max(0,Math.round((Q.startT+S.ta*60000-Date.now())/1000));
+  updateTimerChip(Q.left);
+  if(Q.left<=0){stopTimer();timeUp()}
+}
+function tickQ(){
+  if(!Q||Q.finished)return;
+  Q.qLeft=Math.max(0,Math.round((Q.qDeadline-Date.now())/1000));
+  updateTimerChip(Q.qLeft,true);
+  if(Q.qLeft<=0){
+    stopTimer();updateTimerChip(0);
+    if(S.toa==='wait'){toast(tr('Time is up for this question'));return}
+    const per=qPer();
+    if(Q.i+per>=Q.qs.length){timeUp();return}
+    if(Q.exam){advIn(1000,Q.i);return}
+    toast(tr('Time — next question'));
+    const words=(Q.qs[Q.i].explanation||'').trim().split(/\s+/).filter(Boolean).length;
+    advIn(Math.min(12000,2500+words*400),Q.i);
+  }
+}
+function timeUp(){
+  if(!Q||Q.finished)return;
+  Q.finished=true;stopTimer();
+  confirmDlg(tr("Time's up! Your answers have been recorded."),tr('Show results'),null,null,tr("Time's up"))
+    .then(()=>{if(Q)finish()});
+}
+function updateTimerChip(sec){
+  const c=$('#timerChip');
+  if(sec==null){c.classList.add('hide');return}
+  c.classList.remove('hide');
+  const m=Math.floor(sec/60),s=sec%60;
+  c.innerHTML=IC.clock+`<span>${m}:${String(s).padStart(2,'0')}</span>`;
+  c.classList.toggle('warn',sec<=30&&sec>10);
+  c.classList.toggle('crit',sec<=10);
+}
+
+/* ================= auto-advance countdown ================= */
+let ADV=null,ADVI=null;
+function nextBase(){return Q?(Q.review?tr('Done'):(Q.i+qPer()>=Q.qs.length?tr('Finish'):tr('Next'))):'Next'}
+function setNextLabel(s){const b=$('#nextBtn');b.textContent=s>0?`${nextBase()} (${num(s)})`:nextBase()}
+function cancelAdv(){
+  if(ADV){clearTimeout(ADV);ADV=null}
+  if(ADVI){clearInterval(ADVI);ADVI=null}
+  if(Q)setNextLabel(0);
+}
+function advIn(ms,n0){
+  cancelAdv();
+  let left=ms;
+  if(ms>=2000){
+    setNextLabel(Math.ceil(left/1000));
+    ADVI=setInterval(()=>{left-=250;if(left>0)setNextLabel(Math.ceil(left/1000))},250);
+  }
+  ADV=setTimeout(()=>{
+    ADV=null;if(ADVI){clearInterval(ADVI);ADVI=null}
+    if(!Q||Q.review||Q.finished||Q.i!==n0)return;
+    $('#nextBtn').click();
+  },ms);
+}
+$('#qArea').addEventListener('pointerdown',()=>{if(ADV&&!Q.exam)cancelAdv()});
+
+/* ================= results ================= */
+function fmtTime(ms){
+  const t=Math.round(ms/1000),m=Math.floor(t/60),s=t%60;
+  return m>0?`${m}m ${s}s`:`${s}s`;
+}
+function finish(){
+  if(!Q)return;
+  stopTimer();cancelAdv();
+  Q.finished=true;
+  const demo=!!Q.demo;
+  if(Q.plan&&PLAN[Q.plan.setId]&&PLAN[Q.plan.setId].done)PLAN[Q.plan.setId].done[Q.plan.session.i]=true,savePlan();
+  const total=Q.qs.length;
+  let right=0;
+  Q.qs.forEach((q,k)=>{if(Q.picks[k]===q.answer)right++});
+  const pct=total?Math.round(right/total*100):0;
+  const elapsed=Date.now()-Q.startT;
+  if(!demo){
+    HISTORY.unshift({title:Q.title,right:right,total:total,pct:pct,date:Date.now(),time:elapsed});
+    if(HISTORY.length>100)HISTORY.pop();
+    if(Q.setIds.length===1)BEST[Q.setIds[0]]=Math.max(BEST[Q.setIds[0]]||0,pct);
+    saveHist();
+  }
+  Q.lastMissed=Q.qs.map((q,k)=>Q.picks[k]!==q.answer?k:-1).filter(k=>k>=0);
+  showResults(right,total-right,pct,elapsed);
+}
+function showResults(right,wrong,pct,elapsed){
+  stopTimer();
+  showView('results');
+  $('#rTitle').textContent=Q.title;
+  const ring=$('#ring'),fg=$('#ringFg');
+  ring.classList.remove('mid','low');
+  if(pct<50)ring.classList.add('low');else if(pct<80)ring.classList.add('mid');
+  $('#ringTxt').textContent=pct+'%';
+  fg.style.strokeDashoffset=389.6;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{fg.style.strokeDashoffset=389.6*(1-pct/100)}));
+  const tier=$('#tier');
+  if(pct===100){tier.textContent=tr('Perfect score! 🎉');tier.className='tier good'}
+  else if(pct>=80){tier.textContent=tr('Great work!');tier.className='tier good'}
+  else if(pct>=50){tier.textContent=tr('Keep going');tier.className='tier mid'}
+  else{tier.textContent=tr('Review recommended');tier.className='tier low'}
+  $('#rSub').textContent=rsubMsg(right,right+wrong);
+  $('#rRight').textContent=num(right);$('#rWrong').textContent=num(wrong);
+  $('#rTime').textContent=fmtTime(elapsed);
+  const bsCard=$('#bySetCard'),bs=$('#bySet');
+  if(Q.setIds.length>1){
+    bsCard.classList.remove('hide');
+    bs.innerHTML=Q.setIds.map(id=>{
+      const s=getSet(id);
+      const sub=Q.qs.map((q,k)=>q.setId===id?k:-1).filter(k=>k>=0);
+      const r=sub.filter(k=>Q.picks[k]===Q.qs[k].answer).length;
+      return `<div class="bset"><b>${esc(s?s.title:id)}</b><span class="mu">${num(r)}/${num(sub.length)} · ${num(sub.length?Math.round(r/sub.length*100):0)}%</span></div>`;
+    }).join('');
+  }else bsCard.classList.add('hide');
+  $('#retryMissedBtn').classList.toggle('hide',!Q.lastMissed.length);
+  $('#retryMissedBtn').textContent=`${tr('Retry missed')} (${num(Q.lastMissed.length)})`;
+  const flaggedCount=Q.qs.filter(isFlagged).length;
+  $('#practiceFlaggedBtn').classList.toggle('hide',!flaggedCount);
+  $('#practiceFlaggedBtn').textContent=`${tr('Practice flagged')} (${num(flaggedCount)})`;
+  const nsb=$('#nextSessBtn');
+  if(Q.plan&&PLAN[Q.plan.setId]&&PLAN[Q.plan.setId].done.some(d=>!d)){
+    nsb.classList.remove('hide');
+    nsb.textContent=tr('Next session');
+    nsb.onclick=()=>startQuiz([Q.plan.setId]);
+  }else nsb.classList.add('hide');
+}
+function exitReview(){
+  if(!Q)return;
+  Q.review=false;Q.finished=true;
+  showResults(Q.rightCount||0,Q.wrongCount||0,Q.lastPct||0,Date.now()-Q.startT);
+}
+$('#reviewBtn').onclick=()=>{
+  if(!Q)return;
+  const total=Q.qs.length;
+  let right=0;
+  Q.qs.forEach((q,k)=>{if(Q.picks[k]===q.answer)right++});
+  Q.rightCount=right;Q.wrongCount=total-right;
+  Q.lastPct=total?Math.round(right/total*100):0;
+  Q.review=true;Q.i=0;
+  stopTimer();
+  showView('quiz');
+  $('#qTitle').textContent=Q.title+' — review';
+  renderQ();
+};
+$('#retryMissedBtn').onclick=()=>{
+  const missed=Q.lastMissed;
+  const base=buildQuestions(Q.setIds);
+  const only=missed.map(k=>{
+    const q=Q.qs[k];
+    return base.findIndex(b=>b.setId===q.setId&&b.ref===q.ref);
+  }).filter(i=>i>=0);
+  if(!only.length){toast('Nothing to retry');return}
+  startQuiz(Q.setIds,{onlyIdx:only,title:Q.title.replace(/ \((?:retry|flagged)\)/g,'')+' (retry)'});
+};
+$('#practiceFlaggedBtn').onclick=()=>{
+  const base=buildQuestions(Q.setIds);
+  const only=[];
+  Q.qs.forEach(q=>{
+    if(isFlagged(q)){const i=base.findIndex(b=>b.setId===q.setId&&b.ref===q.ref);if(i>=0&&!only.includes(i))only.push(i)}
+  });
+  if(!only.length){toast('No flagged questions');return}
+  startQuiz(Q.setIds,{onlyIdx:only,title:Q.title.replace(/ \((?:retry|flagged)\)/g,'')+' (flagged)'});
+};
+$('#retakeBtn').onclick=()=>{
+  const ids=Q.setIds;
+  const title=ids.length===1&&getSet(ids[0])?getSet(ids[0]).title:Q.title.replace(/ \((?:retry|flagged)\)/g,'').replace(/ — .*/,'');
+  startQuiz(ids,{title:title,noPlan:true});
+};
+$('#homeBtn').onclick=()=>{Q=null;stopTimer();showView('home');renderLib()};
+$('#pauseBtn').onclick=pauseQuiz;
+
+/* ================= views ================= */
+function showView(v){
+  ['home','quiz','results'].forEach(x=>$('#'+x).classList.toggle('hide',x!==v));
+  document.querySelector('main').classList.toggle('qpad',v==='quiz');
+  cancelAdv();
+  window.scrollTo({top:0});
+  if(v!=='quiz')stopTimer();
+  trDom();
+}
+
+/* ================= create tab ================= */
+const GUIDE=`FORMAT (plain text, blank line between questions)
+
+Q: Question text
+A) First option
+B) Second option
+C) Third option
+D) Fourth option
+Answer: B
+Explanation: Optional, one line
+
+• Answer can be a letter (B), (b) or a number (2).
+• Options also accept "A." or "(A)".
+• JSON files: {"title":"My set","questions":[{"q":"…","options":["…","…"],"answer":0,"explanation":"…"}]}`;
+$('#guidePre').textContent=GUIDE;
+function currentParsed(){
+  const txt=$('#ta').value.trim();
+  if(!txt)return null;
+  const name=$('#setName').value.trim()||'My questions';
+  try{
+    return txt.startsWith('[')||txt.startsWith('{')?parseJSON(txt,name):parseText(txt,name);
+  }catch(e){return {error:e.message}}
+}
+function updateParse(){
+  const r=currentParsed();
+  const tag=$('#parseTag'),err=$('#parseErr');
+  if(!r){tag.classList.add('hide');err.classList.add('hide');$('#startBtn').disabled=true;$('#saveBtn').disabled=true;return}
+  if(r.error){tag.classList.add('hide');err.classList.remove('hide');err.textContent=r.error;$('#startBtn').disabled=true;$('#saveBtn').disabled=true;return}
+  const n=r.reduce((a,s)=>a+s.questions.length,0);
+  err.classList.add('hide');tag.classList.remove('hide');
+  tag.textContent=parsedMsg(n,r.length);
+  $('#startBtn').disabled=false;$('#saveBtn').disabled=false;
+}
+$('#ta').addEventListener('input',updateParse);
+$('#setName').addEventListener('input',()=>{if($('#ta').value.trim())updateParse()});
+$('#clearBtn').onclick=()=>{$('#ta').value='';$('#setName').value='';updateParse()};
+$('#sampleBtn').onclick=()=>{
+  $('#ta').value=SAMPLE.map(q=>`Q: ${q.q}\n`+q.options.map((o,i)=>LT[i]+') '+o).join('\n')+`\nAnswer: ${LT[q.answer]}\nExplanation: ${q.explanation}`).join('\n\n');
+  $('#setName').value=SAMPLE_NAME;
+  updateParse();
+};
+$('#fileBtn').onclick=()=>$('#fileIn').click();
+$('#fileIn').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    $('#ta').value=rd.result;
+    if(!$('#setName').value.trim())$('#setName').value=f.name.replace(/\.[^.]+$/,'');
+    updateParse();
+  };
+  rd.readAsText(f);
+  e.target.value='';
+};
+const AI_PROMPT=`Generate MCQ practice questions for me.
+
+Return ONLY valid JSON matching this shape:
+{"title":"Set title","questions":[{"q":"Question text","options":["Option A","Option B","Option C","Option D"],"answer":0,"explanation":"Why this answer is correct"}]}
+
+Rules:
+- "answer" is the zero-based index of the correct option.
+- 4 options per question, exactly one correct.
+- Add a short "explanation" when possible.
+
+Topic: `;
+async function copyText(t){
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}
+  catch(e){
+    const ta=document.createElement('textarea');
+    ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{ok=document.execCommand('copy')}catch(err){}
+    ta.remove();
+  }
+  toast(ok?tr('Copied'):(LANG==='ar'?'تعذّر النسخ':'Copy failed'));
+}
+$('#copyGuideBtn').onclick=()=>copyText(GUIDE);
+$('#copyPromptBtn').onclick=()=>copyText(AI_PROMPT);
+function commitParsed(r){
+  const ids=[];
+  r.forEach(st=>{
+    const ex=LIB.find(s=>s.src==='custom'&&s.title===st.title);
+    if(ex)ex.questions=st.questions;
+    else LIB.push({id:'custom_'+uid(),title:st.title,questions:st.questions,src:'custom'});
+    ids.push(ex?ex.id:LIB[LIB.length-1].id);
+  });
+  saveLib();
+  return ids;
+}
+$('#startBtn').onclick=()=>{
+  const r=currentParsed();
+  if(!r||r.error)return;
+  const ids=commitParsed(r);
+  switchTab('lib');
+  startQuiz(ids,{title:ids.length===1?getSet(ids[0]).title:'Combined · '+ids.length+' sets'});
+  toast('Saved to library');
+};
+$('#saveBtn').onclick=()=>{
+  const r=currentParsed();
+  if(!r||r.error)return;
+  commitParsed(r);
+  updateParse();renderLib();
+  toast('Saved to library');
+};
+$('#hintCreate').onclick=()=>switchTab('new');
+
+/* ================= tabs ================= */
+function switchTab(t){
+  $('#tabLib').classList.toggle('on',t==='lib');
+  $('#tabNew').classList.toggle('on',t==='new');
+  $('#paneLib').classList.toggle('hide',t!=='lib');
+  $('#paneNew').classList.toggle('hide',t!=='new');
+  if(t==='lib')renderLib();
+  trDom();
+}
+$('#tabLib').onclick=()=>switchTab('lib');
+$('#tabNew').onclick=()=>switchTab('new');
+$('#selBtn').onclick=()=>setSelMode(!selMode);
+$('#selCancel').onclick=()=>setSelMode(false);
+$('#selStart').onclick=()=>{
+  const ids=[...selIds];
+  setSelMode(false);
+  if(ids.length)startQuiz(ids,{title:ids.length===1?getSet(ids[0]).title:`Combined · ${ids.length} sets`});
+};
+$('#clrFlt').onclick=()=>{$('#flt').value='';renderLib()};
+$('#flt').addEventListener('input',renderLib);
+function applyLayout(){$('#layoutBtn').innerHTML=S.layout==='list'?IC.grid:IC.list}
+$('#layoutBtn').onclick=()=>{S.layout=S.layout==='list'?'cards':'list';saveS();applyLayout();renderLib()};
+
+/* ================= catalogs ================= */
+const OFFC='mcquiz-res';
+const offOK=()=>'caches' in window&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname));
+let offlineUsed=false;
+async function fetchJSON(url){
+  try{
+    const r=await fetch(url,{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    if(offOK())try{const c=await caches.open(OFFC);await c.put(url,r.clone())}catch(e){}
+    return r.json();
+  }catch(e){
+    if(offOK())try{
+      const c=await caches.open(OFFC),hit=await c.match(url);
+      if(hit){offlineUsed=true;return hit.json()}
+    }catch(_){}
+    throw e;
+  }
+}
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'Catalog'}}
+function upsertSet(o){
+  const key=o.id||'cat_'+(o.title||'set').toLowerCase().replace(/\s+/g,'-').slice(0,40)+'_'+o.questions.length;
+  const ex=LIB.find(s=>s.id===key);
+  if(ex){ex.questions=o.questions;ex.title=o.title;ex.src=o.src}
+  else LIB.push({id:key,title:o.title,questions:o.questions,src:o.src});
+  return key;
+}
+async function loadCatalog(url,quiet){
+  offlineUsed=false;
+  try{
+    const data=await fetchJSON(url);
+    let items=[];
+    if(Array.isArray(data))items=data;
+    else if(data&&Array.isArray(data.sets))items=data.sets;
+    else throw new Error('Unexpected catalog format');
+    const remote=items.filter(x=>x&&(x.url||x.file)&&!x.questions);
+    const inline=items.filter(x=>x&&x.questions);
+    let added=0;
+    inline.forEach(st=>{
+      const qs=(st.questions||[]).map(normQ).filter(Boolean);
+      if(qs.length){upsertSet({id:st.id,title:st.title||'Set',questions:qs,src:hostOf(url)});added++}
+    });
+    const results=await Promise.allSettled(remote.slice(0,80).map(async st=>{
+      const d=await fetchJSON(new URL(st.url||st.file,url).href);
+      const list=Array.isArray(d)?d:(d.questions||d.mcqs||d.items||[]);
+      const qs=list.map(normQ).filter(Boolean);
+      if(!qs.length)throw new Error('empty');
+      upsertSet({id:st.id,title:st.title||st.name||'Set',questions:qs,src:hostOf(url)});
+      return 1;
+    }));
+    added+=results.filter(x=>x.status==='fulfilled').length;
+    const failed=results.filter(x=>x.status==='rejected').length;
+    saveLib();renderLib();
+    if(!quiet)toast(loadedMsg(added,failed));
+    if(offlineUsed&&!quiet)toast(LANG==='ar'?'وضع دون اتصال: عرض البيانات المحفوظة.':'Offline mode: showing saved data.');
+    return added;
+  }catch(e){
+    if(!quiet)toast((LANG==='ar'?'تعذّر تحميل الفهرس: ':'Could not load catalog: ')+e.message);
+    return 0;
+  }
+}
+function renderCats(){
+  const list=$('#catList');
+  list.innerHTML=S.cats.map((u,i)=>`<div class="catrow"><span>${esc(u)}</span><button class="iconbtn" data-catdel="${i}" aria-label="Remove catalog">${IC.x}</button></div>`).join('')||'<div class="mu" style="font-size:.85rem">No catalogs yet.</div>';
+  list.querySelectorAll('[data-catdel]').forEach(b=>b.onclick=()=>{
+    S.cats.splice(+b.dataset.catdel,1);saveS();renderCats();
+  });
+  trDom();
+}
+async function renderOffStat(){
+  const el=$('#offStat');
+  if(!el)return;
+  if(!offOK()){el.textContent=LANG==='ar'?'التخزين دون اتصال يتطلب اتصالًا آمنًا (HTTPS).':'Offline cache needs a secure (HTTPS) connection.';return}
+  try{
+    const c=await caches.open(OFFC),keys=await c.keys();
+    el.textContent=LANG==='ar'?`يوجد ${num(keys.length)} ملفًا مخزّنًا دون اتصال.`:`${num(keys.length)} response${keys.length===1?'':'s'} cached for offline use.`;
+  }catch(e){el.textContent=''}
+}
+$('#offCache').onclick=async()=>{
+  if(!offOK()){toast(LANG==='ar'?'التخزين دون اتصال يتطلب اتصالًا آمنًا (HTTPS).':'Offline cache needs a secure (HTTPS) connection.');return}
+  let n=0;
+  for(const u of S.cats){
+    try{const r=await fetch(u,{cache:'no-store'});if(r.ok){const c=await caches.open(OFFC);await c.put(u,r.clone());n++}}catch(e){}
+  }
+  toast(LANG==='ar'?`تم تخزين ${num(n)} ${n===1?'فهرس':'فهارس'} دون اتصال`:`Cached ${n} catalog${n===1?'':'s'} for offline`);
+  renderOffStat();
+};
+$('#offClear').onclick=async()=>{
+  if(await confirmDlg(tr('Clear the offline cache?'),tr('Clear'),tr('Cancel'))){
+    try{if(offOK())await caches.delete(OFFC)}catch(e){}
+    toast(tr('Cleared ✓'));
+    renderOffStat();
+  }
+};
+$('#catAdd').onclick=async()=>{
+  const u=$('#catUrl').value.trim();
+  if(!u)return;
+  if(!/^https?:\/\//i.test(u)){toast(tr('Enter a http(s) URL'));return}
+  if(!S.cats.includes(u))S.cats.push(u);
+  saveS();renderCats();
+  $('#catUrl').value='';
+  $('#catMsg').textContent=tr('Loading…');
+  const n=await loadCatalog(u,true);
+  $('#catMsg').textContent=n?(LANG==='ar'?`تمت إضافة ${num(n)} ${n===1?'مجموعة':'مجموعات'}.`:`Added ${n} set${n===1?'':'s'}.`):tr('Load failed — check the URL and that it allows cross-site loading.');
+};
+$('#catRefresh').onclick=async()=>{
+  $('#catMsg').textContent=tr('Refreshing…');
+  let n=0;
+  for(const u of S.cats)n+=await loadCatalog(u,true);
+  $('#catMsg').textContent=n?(LANG==='ar'?`تم تحديث ${num(n)} ${n===1?'مجموعة':'مجموعات'}.`:`Refreshed ${n} set${n===1?'':'s'}.`):tr('Nothing loaded.');
+};
+
+/* ================= export / import ================= */
+$('#expBtn').onclick=()=>{
+  const data={v:2,app:'mcquiz',exported:Date.now(),library:LIB,history:HISTORY,best:BEST,flags:FLAGS};
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='mcquiz-backup.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+$('#impBtn').onclick=()=>$('#impIn').click();
+$('#impIn').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const d=JSON.parse(rd.result);
+      if(!d||!Array.isArray(d.library))throw new Error('Not a McQuiz backup');
+      d.library.forEach(st=>{
+        if(st&&st.title&&Array.isArray(st.questions)){
+          const qs=st.questions.map(normQ).filter(Boolean);
+          if(qs.length)upsertSet({id:st.id,title:st.title,questions:qs,src:st.src||'Imported'});
+        }
+      });
+      if(Array.isArray(d.history))HISTORY=d.history.concat(HISTORY).slice(0,100);
+      if(d.best&&typeof d.best==='object')for(const k in d.best)BEST[k]=Math.max(BEST[k]||0,d.best[k]);
+      if(d.flags&&typeof d.flags==='object')FLAGS=Object.assign(FLAGS,d.flags);
+      saveLib();saveHist();saveFlags();
+      renderLib();
+      toast('Import complete');
+    }catch(err){toast('Import failed: '+err.message)}
+  };
+  rd.readAsText(f);
+  e.target.value='';
+};
+
+/* ================= history ================= */
+function renderHist(){
+  const el=$('#histList');
+  if(!HISTORY.length){el.innerHTML='<div class="mu" style="padding:14px 0">No attempts yet.</div>';return}
+  el.innerHTML=HISTORY.map(h=>{
+    const cls=h.pct>=80?'good':h.pct>=50?'mid':'low';
+    const d=new Date(h.date);
+    return `<div class="hist">`+
+      `<span class="hi"><b dir="auto">${esc(h.title)}</b>`+
+      `<small>${d.toLocaleDateString()} ${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} · ${h.right}/${h.total} · ${fmtTime(h.time||0)}</small></span>`+
+      `<span class="hsc ${cls}">${num(h.pct)}%</span></div>`;
+  }).join('');
+  trDom();
+}
+$('#histBtn').onclick=()=>{renderHist();openDlg($('#historyDlg'))};
+$('#histClear').onclick=async()=>{
+  if(await confirmDlg(tr('Clear all quiz history?'),tr('Clear'),tr('Cancel'))){HISTORY=[];BEST={};saveHist();renderHist();renderStats()}
+};
+
+/* ================= settings ================= */
+function seg(el,opts,get,set){
+  el.innerHTML='';
+  opts.forEach(v=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.textContent=v.label;
+    b.classList.toggle('on',get()===v.value);
+    b.onclick=()=>{set(v.value);seg(el,opts,get,set)};
+    el.appendChild(b);
+  });
+}
+function swEl(el,get,set){
+  el.setAttribute('aria-checked',String(!!get()));
+  el.onclick=()=>{set(!get());swEl(el,get,set)};
+}
+function buildTimerRows(){
+  $('#rowTq').classList.toggle('hide',S.timer!=='q');
+  $('#rowTa').classList.toggle('hide',S.timer!=='all');
+  $('#rowToa').classList.toggle('hide',S.timer!=='q');
+  $('#valTq').textContent=num(S.tq);
+  $('#valTa').textContent=num(S.ta);
+}
+function buildSettings(){
+  seg($('#segTheme'),[{label:tr('Auto'),value:'auto'},{label:tr('Light'),value:'light'},{label:tr('Dark'),value:'dark'}],()=>S.theme,v=>{S.theme=v;saveS();applyS()});
+  seg($('#segLang'),[{label:'English',value:'en'},{label:'العربية',value:'ar'},{label:tr('Auto'),value:'auto'}],()=>S.lang,v=>{S.lang=v;saveS();location.reload()});
+  seg($('#segDir'),[{label:'Auto',value:'auto'},{label:'LTR',value:'ltr'},{label:'RTL',value:'rtl'}],()=>S.rtl,v=>{S.rtl=v;saveS();applyS()});
+  $('#rowAd').classList.toggle('hide',LANG!=='ar');
+  swEl($('#swAd'),()=>S.ad,v=>{S.ad=v;saveS();renderStats();renderLib()});
+  seg($('#segSize'),[{label:'S',value:'S'},{label:'M',value:'M'},{label:'L',value:'L'}],()=>S.size,v=>{S.size=v;saveS();applyS()});
+  swEl($('#swShufQ'),()=>S.shufQ,v=>{S.shufQ=v;saveS()});
+  swEl($('#swShufO'),()=>S.shufO,v=>{S.shufO=v;saveS()});
+  swEl($('#swFb'),()=>S.fb,v=>{S.fb=v;saveS()});
+  swEl($('#swExpl'),()=>S.ex,v=>{S.ex=v;saveS()});
+  swEl($('#swExam'),()=>S.exam,v=>{S.exam=v;saveS()});
+  seg($('#segPer'),[{label:'1',value:1},{label:'2',value:2},{label:'5',value:5},{label:'10',value:10},{label:'20',value:20}],()=>S.per,v=>{S.per=v;saveS()});
+  seg($('#segLayout'),[{label:tr('Cards'),value:'cards'},{label:tr('List'),value:'list'}],()=>S.layout,v=>{S.layout=v;saveS();applyLayout();renderLib()});
+  seg($('#segTimer'),[{label:tr('Off'),value:'off'},{label:tr('Per Q'),value:'q'},{label:tr('Whole'),value:'all'}],()=>S.timer,v=>{S.timer=v;saveS();buildTimerRows()});
+  buildTimerRows();
+  seg($('#segSplit'),[{label:tr('Off'),value:'off'},{label:tr('By size'),value:'size'},{label:tr('By count'),value:'count'}],()=>S.split,v=>{S.split=v;saveS();updSplitRows()});
+  updSplitRows();
+  swEl($('#swAsk'),()=>S.ask,v=>{S.ask=v;saveS()});
+  swEl($('#swSwipe'),()=>S.swipe,v=>{S.swipe=v;saveS()});
+  seg($('#segToa'),[{label:tr('Wait for me'),value:'wait'},{label:tr('Move on automatically'),value:'move'}],()=>S.toa,v=>{S.toa=v;saveS()});
+  renderCats();
+  renderOffStat();
+  $('#valMaxP').textContent=num(S.maxP|0||5);
+  trDom();
+}
+function updSplitRows(){
+  $('#rowSplitN').classList.toggle('hide',S.split==='off');
+  $('#splitLbl').textContent=S.split==='count'?tr('Number of sessions'):tr('Questions per session');
+  $('#valSplitN').textContent=num(S.splitN);
+}
+$$('#settingsDlg .step button').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k,d=+b.dataset.d;
+  if(k==='tq')S.tq=Math.max(5,Math.min(300,S.tq+d));
+  else if(k==='ta')S.ta=Math.max(1,Math.min(240,S.ta+d));
+  else if(k==='splitN'){S.splitN=Math.max(1,Math.min(999,S.splitN+(S.split==='count'?Math.sign(d):d)));updSplitRows()}
+  else if(k==='maxP'){S.maxP=Math.max(1,Math.min(30,S.maxP+d));$('#valMaxP').textContent=num(S.maxP)}
+  saveS();buildTimerRows();
+});
+$('#setBtn').onclick=()=>{buildSettings();openDlg($('#settingsDlg'))};
+$('#kbdBtn').onclick=()=>{$('#settingsDlg').close();openDlg($('#kbdDlg'))};
+$('#clrHistBtn').onclick=async()=>{
+  if(await confirmDlg(tr('Clear quiz history and best scores?'),tr('Clear'),tr('Cancel'))){HISTORY=[];BEST={};saveHist();renderStats();toast(tr('History cleared'))}
+};
+$('#resetBtn').onclick=async()=>{
+  if(await confirmDlg(tr('This removes ALL sets, progress and history. This cannot be undone.'),tr('Reset'),tr('Cancel'))){
+    ['mq.settings','mq.library','mq.paused','mq.history','mq.best','mq.flags','mq.plan','mq.visits','mq.tour','mq.open'].forEach(LS.del);
+    location.reload();
+  }
+};
+
+/* ================= keyboard ================= */
+document.addEventListener('keydown',e=>{
+  const tag=document.activeElement?document.activeElement.tagName:'';
+  const inField=/^(INPUT|TEXTAREA|SELECT)$/.test(tag);
+  const quizOpen=!$('#quiz').classList.contains('hide');
+  if(e.key==='/'&&!inField&&!quizOpen){e.preventDefault();$('#flt').focus();return}
+  if(e.key==='?'&&!inField&&!quizOpen&&!$$('dialog[open]').length){e.preventDefault();openDlg($('#kbdDlg'));return}
+  if(!quizOpen||!Q||$$('dialog[open]').length||inField)return;
+  const q=Q.qs[Q.i];
+  if(/^[1-6]$/.test(e.key)){const i=+e.key-1;if(q&&i<q.options.length)pickAnswer(Q.i,i);return}
+  if(/^[a-dA-D]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey){const i=e.key.toUpperCase().charCodeAt(0)-65;if(q&&i<q.options.length)pickAnswer(Q.i,i);return}
+  const k=e.key.toLowerCase();
+  if(k==='f')toggleFlag(Q.i);
+  else if(e.key==='ArrowRight')$('#nextBtn').click();
+  else if(e.key==='ArrowLeft')$('#prevBtn').click();
+  else if(e.key==='Enter')$('#nextBtn').click();
+  else if(e.key==='Escape')pauseQuiz();
+});
+
+/* ================= swipe ================= */
+let tx0=0,ty0=0,tt0=0;
+document.addEventListener('touchstart',e=>{
+  if($('#quiz').classList.contains('hide'))return;
+  tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;tt0=Date.now();
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if($('#quiz').classList.contains('hide')||!Q||$$('dialog[open]').length||!S.swipe)return;
+  const dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;
+  if(Date.now()-tt0<600&&Math.abs(dx)>70&&Math.abs(dy)<60){
+    if(dx<0)$('#nextBtn').click();else $('#prevBtn').click();
+  }
+},{passive:true});
+
+/* ================= tour ================= */
+const TOUR=[
+ {sel:'.tabs',t:['Two tabs','تبويبان'],b:['Browse question sets or create your own.','تصفّح مجموعات الأسئلة أو أنشئ أسئلتك.']},
+ {sel:'#searchWrap',t:['Search','بحث'],b:['Find any set instantly.','اعثر على أي مجموعة فورًا.']},
+ {sel:'#selBtn',t:['Combine sets','ادمج المجموعات'],b:['Select lets you tick several sets and quiz them together.','«تحديد» يتيح اختيار عدة مجموعات واختبارها معًا.']},
+ {sel:'#histBtn',t:['History','السجل'],b:['Every attempt is saved — track your best scores.','كل محاولة تُحفظ — تابع أفضل نتائجك.']},
+ {sel:'#setBtn',t:['Settings','الإعدادات'],b:['Theme, language, timers, sessions and more.','السمة واللغة والمؤقتات والجلسات والمزيد.']}
+];
+let tuI=-1;
+function tuShow(i){
+  tuI=i;
+  const st=TOUR[i],el=document.querySelector(st.sel);
+  if(!el){if(i+1<TOUR.length)tuShow(i+1);else tourEnd();return}
+  const r=el.getBoundingClientRect(),sp=$('#spot');
+  sp.classList.remove('hide');
+  sp.style.top=(r.top-4)+'px';sp.style.left=(r.left-4)+'px';
+  sp.style.width=(r.width+8)+'px';sp.style.height=(r.height+8)+'px';
+  $('#tuStep').textContent=(LANG==='ar'?'خطوة ':'Step ')+num(i+1)+' / '+num(TOUR.length);
+  $('#tuTitle').textContent=LANG==='ar'?st.t[1]:st.t[0];
+  $('#tuBody').textContent=LANG==='ar'?st.b[1]:st.b[0];
+  $('#tuProg').style.width=((i+1)/TOUR.length*100)+'%';
+  $('#tuBack').style.visibility=i===0?'hidden':'visible';
+  $('#tuNext').textContent=i===TOUR.length-1?tr('Done'):tr('Next');
+  $('#tip').classList.remove('hide');
+}
+function tourEnd(){$('#spot').classList.add('hide');$('#tip').classList.add('hide');tuI=-1;LS.set('mq.tour',1)}
+function tourStart(){if(tuI<0)tuShow(0)}
+$('#tuNext').onclick=()=>{if(tuI<0)return;if(tuI+1>=TOUR.length)tourEnd();else tuShow(tuI+1)};
+$('#tuBack').onclick=()=>{if(tuI>0)tuShow(tuI-1)};
+$('#tuSkip').onclick=tourEnd;
+$('#tourBtn').onclick=()=>{$('#settingsDlg').close();tourStart()};
+addEventListener('resize',()=>{if(tuI>=0)tuShow(tuI)});
+
+/* ================= tutorial demo quiz ================= */
+function startDemo(){
+  const qs=SAMPLE.map((q,i)=>Object.assign({},q,{setId:'demo',ref:i}));
+  Q={qs:qs,picks:new Array(qs.length).fill(-1),i:0,
+     title:LANG==='ar'?'اختبار تجريبي':'Tutorial demo',setIds:['demo'],
+     plan:null,exam:false,fb:true,demo:true,
+     startT:Date.now(),finished:false,review:false,left:null,qLeft:null};
+  showView('quiz');
+  $('#qTitle').textContent=Q.title;
+  startTimer();
+  renderQ();
+}
+$('#tuDemo').onclick=()=>{tourEnd();startDemo()};
+
+/* ================= app bar shadow ================= */
+addEventListener('scroll',()=>{
+  $$('.appbar').forEach(b=>b.classList.toggle('scrolled',scrollY>4));
+},{passive:true});
+
+/* ================= init ================= */
+function init(){
+  let catUrl=null;
+  try{
+    const qc=new URLSearchParams(location.search).get('catalog');
+    if(qc&&/^https?:/i.test(qc)){
+      catUrl=qc;
+      if(!S.cats.includes(qc)){S.cats.push(qc);saveS()}
+    }
+  }catch(e){}
+  $('#setBtn').innerHTML=IC.gear;
+  $('#histBtn').innerHTML=IC.hist;
+  $('#pauseBtn').innerHTML=IC.pause;
+  applyLayout();
+  applyS();
+  buildSettings();
+  switchTab('lib');
+  renderLib();
+  updateParse();
+  const visits=(LS.get('mq.visits',0)||0)+1;
+  LS.set('mq.visits',visits);
+  $('#visitCount').textContent=(LANG==='ar'?tr('Total visits')+': ':'Total visits: ')+num(visits);
+  if(!LIB.length&&(catUrl||S.cats.length)){
+    let sk='';
+    for(let i=0;i<4;i++)sk+='<div class="sk"><div class="b bt"></div><div class="bc"><div class="b bl1"></div><div class="b bl2"></div></div></div>';
+    $('#setList').innerHTML=sk;
+    loadCatalog(catUrl||S.cats[0],true).then(n=>{
+      if(!LIB.length)renderLib();
+      if(n)toast(loadedMsg(n,0));
+    });
+  }
+  trDom();
+  if(!LS.get('mq.tour',0))setTimeout(tourStart,700);
+}
+init();
+</script>
+</body>
+</html>

@@ -22,23 +22,43 @@ button{transition:transform .06s ease}
 button:active:not(:disabled){transform:scale(.98)}
 button.n:active:not(:disabled){transform:scale(.98) translateY(1px)}
 .hide{display:none!important}.mu{color:var(--mu);font-size:.875rem}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.top{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px 0;margin-bottom:16px;background:var(--bg)}
 .logo{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:700}
 .logo i{width:36px;height:36px;border-radius:12px;background:var(--ac);color:var(--acf);display:grid;place-items:center;font-style:normal;font-size:1.1rem}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
 .n,.s{min-height:44px;padding:0 18px;border-radius:14px;border:1px solid var(--bd);font-weight:600}
 .n{background:var(--ac);color:var(--acf);border-color:var(--ac)}.n:disabled{opacity:.4;cursor:default}
 .s{background:var(--card)}.s:hover{background:var(--acb)}.s:disabled{opacity:.4;cursor:default}
+.sl-icon { display: none; }
+.sl-icon svg, #modeToggle svg { width: 20px; height: 20px; }
+#modeToggle, #sl { flex: 0 0 40px; width: 40px; padding: 0; display: grid; place-items: center; }
+#modeToggle.on { background: var(--ac); color: var(--acf); border-color: var(--ac); }
+@media (min-width: 421px) {
+  #sl { flex: none; width: auto; padding: 0 18px; display: flex; gap: 6px; }
+  .sl-txt { display: inline; }
+}
+@media (max-width: 420px) {
+  .sl-txt { display: none; }
+  .sl-icon { display: grid; place-items: center; }
+}
+
 .ib{width:44px;padding:0;display:grid;place-items:center}
 .tabs{display:flex;gap:4px;background:var(--s2);border-radius:16px;padding:4px;margin-bottom:16px}
 .tabs button{flex:1;min-height:42px;border:0;border-radius:12px;background:transparent;font-weight:600;color:var(--mu)}
 .tabs .on{background:var(--card);color:var(--tx);box-shadow:var(--sh)}
-.tools{display:flex;gap:8px;margin-bottom:10px;position:relative}
-input[type=text],textarea{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;min-height:44px}
-.tools input{flex:1;min-width:0;padding-inline-end:40px}
-.fw{position:relative;flex:1;min-width:0}.fw input{width:100%}
-.clr{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;background:var(--s2);border-radius:50%;display:none;place-items:center;color:var(--mu);padding:0}
+.tools{display:flex;align-items:center;gap:6px;margin-bottom:8px;background:var(--bg);width:100%;position:sticky;top:var(--top-h,60px);z-index:9;padding:8px 0}
+.tools .fw{position:relative;flex:1;min-width:0}
+.tools .fw input{width:100%;padding-inline-end:40px;background:var(--card);border:1px solid var(--bd);border-radius:14px;min-height:44px}
+.tools .clr{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;background:var(--s2);border-radius:50%;display:none;place-items:center;color:var(--mu);padding:0}
 .tools.has-filter .clr{display:grid}
+.divider{width:1px;height:24px;background:var(--bd);flex:none;margin:0 2px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0;flex:1;min-width:0}
+.chips::-webkit-scrollbar{display:none}
+.chips.hide{display:none}
+.chip{flex:0 0 auto;font:inherit;font-size:.8rem;color:var(--mu);background:var(--s2);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.chip.on{color:var(--acf);background:var(--ac);border-color:var(--ac);font-weight:600}
+.chip.back{background:transparent;border-style:dashed}
+.chip .gc{display:grid;width:14px;height:14px}
 .clr svg{width:14px;height:14px}
 textarea{width:100%;height:200px;max-height:40vh;resize:vertical;font:.8rem/1.4 ui-monospace,Menlo,monospace}
 .row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row2 .n{flex:1}
@@ -196,7 +216,7 @@ kbd{font:inherit;font-size:.8rem;border:1px solid var(--bd);border-bottom-width:
 .row.stack{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px}
 .row.stack .rl{flex:none}.row.stack .seg{width:100%}.row.stack .seg button{flex:1}
 .row.stack .stp{width:auto;align-self:flex-start}.row.stack .stp button{flex:none}
-.s{border-color:var(--bd2)}input[type=text],textarea{border-color:var(--bd2)}.seg{border-color:var(--bd2)}.ck{border-color:var(--bd2)}
+.s{border-color:var(--bd2)}input[type=text],textarea{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;min-height:44px}.seg{border-color:var(--bd2)}.ck{border-color:var(--bd2)}
 .sw{background:var(--bd2)}.sw[aria-checked=true]{background:var(--ac)}
 ::placeholder{color:var(--mu);opacity:1}
 pre{overflow-wrap:anywhere}
@@ -216,7 +236,18 @@ pre{overflow-wrap:anywhere}
 <div class="tabs"><button id="b1" class="on">Question bank</button><button id="b2">Add questions</button></div>
 <div id="msg" role="status" aria-live="polite"></div>
 <div id="t1">
-<div class="tools" id="tools"><div class="fw"><input type="text" id="flt" placeholder="Filter sets…" aria-label="Filter sets"><button class="clr" id="clr" aria-label="Clear filter"></button></div><button class="s ib" id="lv" aria-label="Switch cards or list"></button><button class="s" id="sl">Select</button></div>
+<div class="tools" id="tools">
+  <div class="tools-left" id="searchWrap">
+    <div class="fw">
+      <input type="text" id="flt" placeholder="Filter sets…" aria-label="Filter sets">
+      <button class="clr" id="clr" aria-label="Clear filter"></button>
+    </div>
+  </div>
+  <div class="chips hide" id="chips"></div>
+  <div class="divider"></div>
+  <button class="s ib" id="modeToggle" aria-label="Toggle search or filter"></button>
+  <button class="s" id="sl"><span class="sl-txt">Select</span><span class="sl-icon"></span></button>
+</div>
 <div class="mu" id="sum" style="margin:2px 2px 10px"></div><div id="tree" class="mu" aria-live="polite">Loading catalog…</div>
 <div class="card hint" id="hint"><b>Have your own questions?</b><div class="mu">Paste them or load a file.</div><button class="s" id="hb">Add your own questions</button></div>
 </div>
@@ -313,6 +344,9 @@ IC.glyph={
  bank:svg('<ellipse cx="10" cy="5" rx="6" ry="2.5"/><path d="M4 5v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5M4 10v5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-5"/>'),
  ai:svg('<path d="M9 3l1.6 4.4L15 9l-4.4 1.6L9 15l-1.6-4.4L3 9l4.4-1.6z"/><path d="M15.5 14.5v3M14 16h3"/>')
 };
+IC.filter = svg('<path d="M4 6h16M7 12h10M10 18h4"/>');
+IC.search = svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>');
+IC.checklist = svg('<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>');
 $("gb").innerHTML=IC.gear;$("pqX").innerHTML=IC.x;$("kx").innerHTML=IC.x;$("ssC").innerHTML=IC.x;document.querySelector(".pi").innerHTML=IC.pause;$("sx").innerHTML=IC.x;$("clr").innerHTML=svg('<path d="M6 6l12 12M18 6L6 18"/>');
 
 let S={theme:"auto",size:"M",rtl:"auto",per:1,layout:"cards",so:true,sq:false,ex:true,exam:false,swipe:true,auto:true,lang:"auto",ad:true,split:"off",splitN:20,timer:"off",tq:10,ta:10,maxP:10,toa:"wait",autoSave:false,...LS.get("mcq_s",{})};
@@ -442,6 +476,13 @@ $("gb").onclick=()=>{buildS();renderCats();renderOff();openDlg($("sd"))};
 $("sx").onclick=()=>closeDlg($("sd"));
 $("sd").onclick=e=>{if(e.target===$("sd"))closeDlg($("sd"))};
 $("cp").onclick=()=>{clearAllSlots();sessCard();$("cp").textContent=tr("Cleared ✓")};
+$("chips").onclick=e=>{
+ const b=e.target.closest(".chip");if(!b)return;
+ if(b.dataset.act==="back")CHIP_PATH.pop();
+ else if(b.dataset.act==="all")CHIP_PATH=[];
+ else if(b.dataset.val){CHIP_PATH=CHIP_PATH.slice(0,b.dataset.val===CHIP_PATH[CHIP_PATH.length-1]?CHIP_PATH.length-1:CHIP_PATH.length);CHIP_PATH.push(b.dataset.val);}
+ renderChips();renderTree();
+};
 
 const BP=`FORMAT (plain text, blank line between questions)
 
@@ -535,6 +576,8 @@ function tab(n){$("t1").classList.toggle("hide",n!==1);$("t2").classList.toggle(
 $("b1").onclick=()=>tab(1);$("b2").onclick=()=>tab(2);
 
 let SETS=[],SEL=new Set(),CERR=[],SM=false,LOADING=false;
+let FILTER_MODE = "search";
+let CHIP_PATH=[];
 let QC_AC=null;
 const qc=new URLSearchParams(location.search).get("catalog");
 const userCats=()=>LS.get("mcq_cats",[]);
@@ -562,7 +605,7 @@ async function reload(){
  for(const u of [...(qc?[qc]:DEFAULT_CATALOGS),...userCats()]){try{all.push(...await loadCat(u,seen))}catch(e){CERR.push(e.message)}}
  const u2=new Set();SETS=all.filter(s=>!u2.has(s.url)&&u2.add(s.url));SETS.forEach((s,i)=>s.id=i);SEL.clear();
  LOADING=false;$("flt").disabled=false;
- renderCats();renderTree();selbar();if(OFFLINE_USED){$("msg").className="mu";$("msg").textContent=tr("Offline mode: showing saved data.")}
+ renderCats();renderChips();renderTree();selbar();if(OFFLINE_USED){$("msg").className="mu";$("msg").textContent=tr("Offline mode: showing saved data.")}
  $("cmsg").className=CERR.length?"bad":"";$("cmsg").textContent=CERR.join("\n");
  if(CERR.length&&!SETS.length)$("tree").textContent=tr("Could not load the catalog. If you opened this file from disk, host it (GitHub Pages) or run a local server. Details in Settings › Catalogs.");
  queueCounts()}
@@ -633,12 +676,43 @@ function item(s){
  b.onclick=()=>{if(SM){const v=!SEL.has(s.id);v?SEL.add(s.id):SEL.delete(s.id);b.classList.toggle("sel",v);b.setAttribute("aria-pressed",String(v));ck.innerHTML=v?IC.ck:"";selbar()}else startSets([s])};
  return b}
 
+function renderChips(){
+ const box=$("chips");
+ if(!box)return;
+ box.classList.toggle("hide", FILTER_MODE === "search");
+ const depth=CHIP_PATH.length;
+ const nextLevels=new Set();
+ SETS.forEach(s=>{
+  const sp=[s.module,s.subject,s.topic].filter(Boolean);
+  if(CHIP_PATH.every((p,i)=>sp[i]===p)&&sp.length>depth)nextLevels.add(sp[depth]);
+ });
+ box.innerHTML=
+  (depth?`<button type="button" class="chip back" data-act="back"><span class="gc">${IC.chev}</span>${tr("Back")}</button>`:"")
+  +(depth?"":`<button type="button" class="chip ${CHIP_PATH.length===0?'on':''}" data-act="all">${tr("All")}</button>`)
+  +[...nextLevels].map(n=>`<button type="button" class="chip ${CHIP_PATH[depth]===n?'on':''}" data-val="${n}">${n}</button>`).join("");
+ requestAnimationFrame(updateStickyHeights);
+}
+
+$("modeToggle").innerHTML = IC.filter;
+$("modeToggle").onclick = () => {
+ FILTER_MODE = FILTER_MODE === "search" ? "chips" : "search";
+ const isSearch = FILTER_MODE === "search";
+ $("searchWrap").classList.toggle("hide", !isSearch);
+ $("chips").classList.toggle("hide", isSearch);
+ $("modeToggle").innerHTML = isSearch ? IC.filter : IC.search;
+};
 function renderTree(){
  const box=$("tree"),f=$("flt").value.trim().toLowerCase();box.innerHTML="";box.className="sets "+S.layout;
- $("lv").innerHTML=S.layout==="cards"?IC.list:IC.grid;$("hint").classList.toggle("hide",SM);
+    $("hint").classList.toggle("hide",SM);
  $("tools").classList.toggle("has-filter",!!f);
  const isOffline=!navigator.onLine,savedSets=LS.get("mcq_off",{});
- const list=SETS.filter(s=>{if(isOffline&&!savedSets[s.url])return false;return !f||[s.title,s.module,s.subject,s.topic].join(" ").toLowerCase().includes(f)});
+ const pathStr=CHIP_PATH.join("\u0001");
+const list=SETS.filter(s=>{
+ if(isOffline&&!savedSets[s.url])return false;
+ const sp=[s.module,s.subject,s.topic].filter(Boolean);
+ if(CHIP_PATH.length&&!CHIP_PATH.every((p,i)=>sp[i]===p))return false;
+ return !f||[s.title,s.module,s.subject,s.topic].join(" ").toLowerCase().includes(f);
+});
  const nq=list.reduce((a,s)=>a+(s.count||0),0);
  const mods=new Set(list.map(s=>s.module)).size;
  $("sum").textContent=list.length?(sn(list.length)+(mods>1?" · "+mn(mods):"")+(nq?" · "+qn(nq):"")):"";
@@ -659,8 +733,8 @@ function renderTree(){
 $("flt").oninput=renderTree;
 $("clr").onclick=()=>{$("flt").value="";renderTree();$("flt").focus()};
 $("hb").onclick=()=>tab(2);
-$("lv").onclick=()=>{S.layout=S.layout==="cards"?"list":"cards";saveS()};
-$("sl").onclick=()=>{SM=!SM;SEL.clear();$("sl").textContent=tr(SM?"Done":"Select");renderTree();selbar()};
+   
+
 function selbar(){const on=SM&&SEL.size&&!$("t1").classList.contains("hide");$("sel").classList.toggle("hide",!on);$("gs").textContent=LANG==="ar"?"ابدأ المحدد ("+sn(SEL.size)+")":"Start selected ("+sn(SEL.size)+")"}
 $("gs").onclick=()=>startSets(SETS.filter(s=>SEL.has(s.id)));
 async function getSet(s){
@@ -1102,7 +1176,7 @@ addEventListener("keydown",e=>{
 $("kb").onclick=()=>{closeDlg($("sd"));openDlg($("kd"))};$("kx").onclick=()=>closeDlg($("kd"));
 const navEl=$("nav");
 if(navEl&&"ResizeObserver"in window){const ro=new ResizeObserver(()=>{document.documentElement.style.setProperty("--navh",navEl.offsetHeight+"px")});ro.observe(navEl)}
-document.querySelector(".guide .gc").innerHTML=IC.chev;migratePaused();applyS();trDom();buildS();sessCard();
+document.querySelector(".guide .gc").innerHTML=IC.chev;migratePaused();applyS();trDom();buildS();sessCard();updateStickyHeights();
 reload().then(()=>{if(!LS.get("mcq_tut",0))tour()});
 /* ---------- installable app (service worker) ---------- */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
@@ -1139,6 +1213,39 @@ addEventListener("online",()=>{if(!LOADING)reload()});
   const el = document.getElementById('visit-count');
   if (el) el.textContent = count;
 })();
+function updateStickyHeights(){
+ const top=document.querySelector(".top");
+ if(top)document.documentElement.style.setProperty("--top-h",top.offsetHeight+"px");
+}
+addEventListener("resize",updateStickyHeights);
+addEventListener("load",updateStickyHeights);
+
+document.querySelector(".sl-icon").innerHTML = IC.checklist;
+$("modeToggle").innerHTML = IC.filter;
+
+// Mode Toggle Handler
+$("modeToggle").onclick = () => {
+  FILTER_MODE = FILTER_MODE === "search" ? "chips" : "search";
+  const isChips = FILTER_MODE === "chips";
+  
+  $("searchWrap").classList.toggle("hide", isChips);
+  $("chips").classList.toggle("hide", !isChips);
+  $("modeToggle").classList.toggle("on", isChips);
+  $("modeToggle").innerHTML = isChips ? IC.search : IC.filter;
+};
+
+// Select Button Handler
+$("sl").onclick = () => {
+  SM = !SM;
+  SEL.clear();
+  const txt = document.querySelector(".sl-txt");
+  if(txt) txt.textContent = tr(SM ? "Done" : "Select");
+  
+  document.querySelector(".sl-icon").innerHTML = SM ? IC.ck : IC.checklist;
+  
+  renderTree();
+  selbar();
+};
 </script>
 </body>
 </html>
