@@ -37,7 +37,7 @@ self.addEventListener("install", e => {
 /* ---------------- activate: clean old versions ---------------- */
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
-    const keep = new Set([SHELL_CACHE, RUNTIME_CACHE, SETS_CACHE]);
+    const keep = new Set([SHELL_CACHE, RUNTIME_CACHE, SETS_CACHE, CATS_CACHE]);
     for (const k of await caches.keys()) {
       if (!keep.has(k)) await caches.delete(k);
     }
