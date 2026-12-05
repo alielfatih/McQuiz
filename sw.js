@@ -1,5 +1,4 @@
-/* McQuiz service worker — devdocs-style offline support, opt-in data saving.
-   - Resilient precache: one bad file no longer breaks install.
+/* McQuiz service worker — devdocs-style offline support, opt-in data saving.   - Resilient precache: one bad file no longer breaks install.
    - Cache-first shell: instant loads, works offline from the first visit.
    - The SW never auto-saves catalogs or set files. Offline access to sets is
      opt-in: only what the user ticks in Settings › Offline (page writes it
@@ -84,7 +83,7 @@ self.addEventListener("fetch", e => {
 
   // Set files and catalogs: the user chooses what is saved offline.
   // Network first; if offline, fall back to the page-managed mcquiz-sets cache.
-  const isCat    = /(?:^|\/)(?:index|catalog)\.json$/i.test(url.pathname); // catalog files
+  const isCat = /(?:^|\/)[^/]*(?:[_-](?:index|catalog)|(?:index|catalog))\.json$/i.test(url.pathname);
 
   // --- Catalogs: cache-first, tiny, page-managed ---
   if (isJSON && isCat) {
